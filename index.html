@@ -342,9 +342,9 @@ $("socials").innerHTML = B.socials.map(s => `<li><a href="${esc(s.url)}" ${ext}>
 $("up").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); scrollTo({ top: 0 }); });
 $("copy").innerHTML = `© ${today.slice(0, 4)} Burden PH, ${esc(B.city)}` + (B.showEmail ? `. Booking: ${esc(B.email)}` : "");
 
-// The floor. Tap a tile, break a tile. assets/faces.webp holds the seven members side by side.
+// The floor. Tap a tile, break a tile. assets/bobbleheads.webp holds the seven members side by side.
 const FACES = 7, faces = new Image(), spot = new Map(), art = document.createElement("canvas"), ax = art.getContext("2d");
-faces.onload = () => lay(); faces.src = "assets/faces.webp";
+faces.onload = () => lay(); faces.src = "assets/bobbleheads.webp";
 const cv = $("floor"), cx = cv.getContext("2d"), R = Math.random, hits = new Map();
 let S = 90, W = 0, H = 0;
 const cracked = [[1, 1], [2, 1], [2, 2], [3, 0], [4, 3], [7, 1], [8, 2], [8, 1], [10, 3]];
