@@ -47,7 +47,7 @@ nav a:not(.btn):hover{color:var(--violet)}
 nav .btn{margin-left:auto}
 
 /* opening screen */
-.hero{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:620px;max-height:1200px;margin-top:-72px;padding:108px var(--gut) 0;display:flex;flex-direction:column;justify-content:space-between}
+.hero{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:480px;max-height:1600px;margin-top:-72px;padding:clamp(88px,13svh,108px) var(--gut) var(--foot);--foot:clamp(12px,2.4svh,28px);display:flex;flex-direction:column;gap:clamp(12px,2.4svh,28px)}
 .eye{position:absolute;z-index:-1;left:50%;top:43%;width:max(128svh,82vw);aspect-ratio:1;translate:-50% -50%}
 .eye img{position:absolute;transform:translate(calc(var(--x,0)*var(--d)),calc(var(--y,0)*var(--d)));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .eye .iris{--d:-10px;inset:0;width:100%;height:100%}
@@ -55,16 +55,19 @@ nav .btn{margin-left:auto}
 .hero::before{content:"";position:absolute;z-index:-1;inset:48% 0 0;background:linear-gradient(transparent,rgba(11,11,11,.9) 78%)}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .say b,.say p,.down{text-shadow:0 0 10px #0b0b0b,0 0 26px #0b0b0b}
-.say b{display:block;font-weight:500;font-size:clamp(34px,4vw,62px);line-height:1.04;letter-spacing:-.04em}
-.say p{margin:20px 0 20px;max-width:32ch;line-height:1.35}
+.say b{display:block;font-weight:500;font-size:clamp(30px,min(4vw,7.4svh),62px);line-height:1.04;letter-spacing:-.04em}
+.say p{margin:clamp(8px,2.2svh,20px) 0;max-width:32ch;line-height:1.35}
 .card{display:grid;grid-template-columns:84px 1fr auto;gap:14px;width:300px;padding:12px;border-radius:var(--rad);background:#fff;color:var(--ink);text-decoration:none;line-height:1.2;font-size:15px}
 .card img{width:84px;height:84px;border-radius:14px}
 .card span{display:flex;flex-direction:column;justify-content:space-between;padding:3px 0}
 .card b{font-weight:500;font-size:18px}
 .card:hover .arr{background:var(--ink);color:#fff}
-.down{display:block;width:max-content;margin:0 0 10px auto;padding:8px 0;text-decoration:none;font-size:16px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.down{padding:8px 0;text-decoration:none;font-size:16px}
 .down:hover{color:var(--violet)}
-.hero h1{margin-bottom:-1.1vw}
+/* the logo takes the space that is left, so the whole name shows on any screen shape */
+.hero h1{flex:1;min-height:0;container-type:size;display:grid;place-items:end center}
+.hero h1 .mark{width:min(100cqw,100cqh*1332/356)}
 
 /* sections */
 section{padding:clamp(64px,8vw,130px) var(--gut) 0}
@@ -119,7 +122,7 @@ footer{padding:clamp(32px,4vw,60px) var(--gut) 24px}
 footer ul{display:flex;flex-wrap:wrap;gap:10px}
 footer li a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;border:1px solid #ffffff40;text-decoration:none}
 footer li a:hover{background:#fff;color:var(--ink)}
-footer .mark{margin:clamp(28px,4vw,56px) 0 22px}
+footer .mark{width:min(100%,60svh*1332/356);margin:clamp(28px,4vw,56px) 0 22px}
 footer p{color:var(--soft);font-size:15px}
 
 @media(max-width:820px){
@@ -135,15 +138,20 @@ footer p{color:var(--soft);font-size:15px}
   body{font-size:16px}
   nav{height:60px;gap:14px;font-size:15px}
   nav .btn{min-height:40px;padding:0 14px}
-  .hero{margin-top:-60px;padding-top:84px}
+  .hero{min-height:540px;margin-top:-60px;padding-top:84px}
   .say p{margin:12px 0 16px}
   .eye{top:53%;width:215vw}
   .down{display:none}
-  .card{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(26vw + 22px);width:auto;grid-template-columns:60px 1fr auto;padding:10px}
+  .card{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(25vw + var(--foot) + 12px);width:auto;grid-template-columns:60px 1fr auto;padding:10px}
   .card img{width:60px;height:60px}
   .rack{gap:10px}.rec{padding:8px;border-radius:18px}.rec div{padding:14px 6px 4px}.rec h3{font-size:20px}
   .screen{aspect-ratio:4/3;background-size:auto 150%}
   .crewpic img{aspect-ratio:4/5;object-position:50% 62%}
+}
+@media(max-height:480px) and (min-width:561px){
+  .hero{min-height:340px;padding-top:80px}
+  .say p,.down{display:none}
+  .say .btn{margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.eye img{transform:none;transition:none}}
 </style>
@@ -205,9 +213,9 @@ window.showLoader = () => {
   <div class="eye"><img class="iris" src="assets/eye.jpg" alt=""><img class="angel" src="assets/angel.webp" alt="The angel from the We Stand and Fight shirt"></div>
   <div class="row">
     <div class="say"><b>Hardcore from<br>Cebu City</b><p id="since"></p><a class="btn v" href="#live">Watch a live set</a></div>
-    <a class="card" id="card" target="_blank" rel="noopener"></a>
+    <div class="side"><a class="card" id="card" target="_blank" rel="noopener"></a><a class="down" href="#music">Hear the records ↓</a></div>
   </div>
-  <div><a class="down" href="#music">Hear the records ↓</a><h1 aria-label="BURDEN PH"><span class="mark"></span></h1></div>
+  <h1 aria-label="BURDEN PH"><span class="mark"></span></h1>
 </header>
 <section id="music">
   <div class="head"><h2>Records</h2><p id="also"></p></div>
