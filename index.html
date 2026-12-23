@@ -49,9 +49,9 @@ nav .btn{margin-left:auto}
 /* opening screen */
 .hero{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:480px;max-height:1600px;margin-top:-72px;padding:clamp(88px,13svh,108px) var(--gut) var(--foot);--foot:clamp(12px,2.4svh,28px);display:flex;flex-direction:column;gap:clamp(12px,2.4svh,28px)}
 .eye{position:absolute;z-index:-1;left:50%;top:43%;width:max(128svh,82vw);aspect-ratio:1;translate:-50% -50%}
-.eye img{position:absolute;transform:translate(calc(var(--x,0)*var(--d)),calc(var(--y,0)*var(--d)));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.eye .iris{--d:-10px;inset:0;width:100%;height:100%}
-.eye .angel{--d:14px;left:50%;top:50%;height:50%;width:auto;max-width:none;margin:-22.5% 0 0 -17%;filter:drop-shadow(0 0 26px #0b0b0be6)}
+.eye img{position:absolute}
+.eye .iris{animation:breathe 7s ease-in-out infinite alternate;inset:0;width:100%;height:100%}
+.eye .angel{animation:float 5s ease-in-out infinite alternate;left:50%;top:50%;height:50%;width:auto;max-width:none;margin:-22.5% 0 0 -17%;filter:drop-shadow(0 0 26px #0b0b0be6)}
 .hero::before{content:"";position:absolute;z-index:-1;inset:48% 0 0;background:linear-gradient(transparent,rgba(11,11,11,.9) 78%)}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .say b,.say p,.down{text-shadow:0 0 10px #0b0b0b,0 0 26px #0b0b0b}
@@ -153,14 +153,10 @@ footer p{color:var(--soft);font-size:15px}
   .say p,.down{display:none}
   .say .btn{margin-top:10px}
 }
-/* phones and tablets have no mouse to follow, so the angel floats and the eye breathes by themselves */
-@media(hover:none),(max-width:820px){
-  .eye .angel{animation:float 5s ease-in-out infinite alternate}
-  .eye .iris{animation:breathe 7s ease-in-out infinite alternate}
-}
-@keyframes float{from{transform:translate(-7px,12px) rotate(-1.6deg)}to{transform:translate(7px,-14px) rotate(1.6deg)}}
+/* the angel floats and the eye breathes on their own, on every screen */
+@keyframes float{from{transform:translate(-2.4%,2.8%) rotate(-1.6deg)}to{transform:translate(2.4%,-3.2%) rotate(1.6deg)}}
 @keyframes breathe{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.09) rotate(3deg)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.eye img{transform:none;transition:none;animation:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.eye .iris,.eye .angel{animation:none}}
 </style>
 </head>
 <body class="top">
@@ -189,7 +185,7 @@ window.showLoader = (replay = false) => {
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
     W = el.clientWidth; H = el.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-    lw = Math.min(760, W * .84, H * 1.7); lh = lw * 356 / 1332;
+    lw = Math.min(420, W * .84, H * 1.7); lh = lw * 356 / 1332;
     if (!logo.naturalWidth) return;
     body = layer(lw * d, lh * d, c => c.drawImage(logo, 0, 0, lw * d, lh * d));
   }
@@ -301,8 +297,6 @@ $("since").textContent = `${B.crew}, carrying the 032 flag since ${B.established
 const bar = () => document.body.classList.toggle("top", scrollY < 40);
 addEventListener("scroll", bar, { passive: true }); bar();
 // The centrepiece leans slightly towards the pointer
-const eye = document.querySelector(".eye");
-$("opening").addEventListener("pointermove", e => { if (e.pointerType === "mouse") { eye.style.setProperty("--x", (e.clientX / innerWidth - .5) * 2); eye.style.setProperty("--y", (e.clientY / innerHeight - .5) * 2); } });
 $("also").innerHTML = "Also on " + ["Apple Music", "Bandcamp", "YouTube"].filter(link).map(n => `<a href="${esc(link(n))}" ${ext}>${n}</a>`).join(", ").replace(/, ([^,]*)$/, " and $1") + ".";
 $("rack").innerHTML = B.releases.map(r => `<article class="rec">
   <img src="${esc(r.cover)}" alt="${esc(r.title)} cover" loading="lazy">
