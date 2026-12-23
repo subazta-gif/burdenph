@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-angel="dots">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,6 +52,10 @@ nav .btn{margin-left:auto}
 .eye img{position:absolute}
 .eye .iris{animation:breathe 7s ease-in-out infinite alternate;inset:0;width:100%;height:100%}
 .eye .angel{animation:float 5s ease-in-out infinite alternate;left:50%;top:50%;height:50%;width:auto;max-width:none;margin:-22.5% 0 0 -17%;filter:drop-shadow(0 0 26px #0b0b0be6)}
+/* the angel made of dots is drawn with a wider edge, so loose dots have room to drift */
+.eye canvas.angel{display:none;position:absolute;height:70%;margin:-32.5% 0 0 -27%;filter:none}
+[data-angel=dots] .eye.ready canvas.angel{display:block}
+[data-angel=dots] .eye.ready img.angel{visibility:hidden}
 .hero::before{content:"";position:absolute;z-index:-1;inset:48% 0 0;background:linear-gradient(transparent,rgba(11,11,11,.9) 78%)}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .say b,.say p,.down{text-shadow:0 0 10px #0b0b0b,0 0 26px #0b0b0b}
@@ -82,6 +86,11 @@ section{padding:clamp(64px,8vw,130px) var(--gut) 0}
 .rec p{color:var(--soft);font-size:15px;line-height:1.35}
 .rec span{margin-top:auto;padding-top:20px;display:flex;flex-wrap:wrap;gap:8px}
 .rec a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff40;text-decoration:none}
+/* cards tilt in 3D: --rx --ry is the lean, --gx --gy the light */
+.rec,.shirt{position:relative;transform:perspective(900px) rotateX(calc(var(--rx,0)*1deg)) rotateY(calc(var(--ry,0)*1deg));transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.rec::after,.shirt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),#ffffff2e,transparent 55%);opacity:var(--sheen,0);transition:opacity .4s}
+.rec::after{inset:12px 12px auto;aspect-ratio:1;border-radius:14px;transform:translateZ(calc(var(--up,0)*1px))}
+.rec img{transform:translateZ(calc(var(--up,0)*1px));box-shadow:0 calc(var(--up,0)*.55px) calc(var(--up,0)*1px) calc(var(--up,0)*-.3px) #000;transition:transform .5s cubic-bezier(.2,.8,.3,1),box-shadow .5s}
 .rec a:hover{background:#fff;color:var(--ink)}
 
 .live{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(24px,3vw,48px)}
@@ -104,6 +113,8 @@ section{padding:clamp(64px,8vw,130px) var(--gut) 0}
 
 .merch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .merch img{width:100%;height:100%;aspect-ratio:.92;object-fit:cover;object-position:100% 50%;border-radius:var(--rad)}
+.shirt{overflow:hidden;border-radius:var(--rad);margin:0}
+.shirt .tee{position:absolute;inset:0;border-radius:0;transform:translate(calc(var(--ry,0)*.8px),calc(var(--rx,0)*-.8px - var(--up,0)*.12px)) scale(calc(1 + var(--up,0)*.0018));filter:drop-shadow(calc(var(--ry,0)*-1.6px) calc(var(--up,0)*.6px) 14px #000c);transition:transform .5s cubic-bezier(.2,.8,.3,1)}
 .merch div{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:clamp(20px,2.4vw,36px);background:var(--violet);color:var(--ink);border-radius:var(--rad)}
 .merch h2{font-size:clamp(40px,4.4vw,68px)}
 .merch .cond{font-weight:500;font-size:clamp(60px,7.4vw,116px);line-height:.95;letter-spacing:-.06em;margin-top:auto}
@@ -116,7 +127,9 @@ section{padding:clamp(64px,8vw,130px) var(--gut) 0}
 .band p{font-size:clamp(21px,2vw,28px);line-height:1.32;max-width:34ch;letter-spacing:-.02em}
 .band .inf{color:var(--soft);max-width:none}
 .band small{display:block;font-size:16px;color:#fff;margin-bottom:8px}
-#floor{width:calc(100% + 2*var(--gut));max-width:none;margin:0 calc(-1*var(--gut));cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.floor{position:relative;margin:0 calc(-1*var(--gut))}
+#loose{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#floor{display:block;width:100%;max-width:none;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 
 footer{padding:clamp(32px,4vw,60px) var(--gut) 24px}
 footer ul{display:flex;flex-wrap:wrap;gap:10px}
@@ -240,7 +253,7 @@ showLoader();
 <main>
 <div id="top"></div>
 <header class="hero" id="opening">
-  <div class="eye"><img class="iris" src="assets/eye.jpg" alt=""><img class="angel" src="assets/angel.webp" alt="The angel from the We Stand and Fight shirt"></div>
+  <div class="eye"><img class="iris" src="assets/eye.jpg" alt=""><img class="angel" src="assets/angel.webp" alt="The angel from the We Stand and Fight shirt"><canvas class="angel" id="dots" aria-hidden="true"></canvas></div>
   <div class="row">
     <div class="say"><b>Hardcore from<br>Cebu City</b><p id="since"></p><a class="btn v" href="#live">Watch a live set</a></div>
     <div class="side"><a class="card" id="card" target="_blank" rel="noopener"></a><a class="down" href="#music">Hear the records ↓</a></div>
@@ -270,7 +283,7 @@ showLoader();
     <p id="bio"></p>
     <p class="inf cond" id="inf"></p>
   </div>
-  <canvas id="floor" role="img" aria-label="A tiled floor with cartoon faces of the seven band members. Tiles crack where you tap them"></canvas>
+  <div class="floor"><canvas id="floor" role="img" aria-label="A tiled floor with cartoon faces of the seven band members. Tiles crack where you tap them, and a face you tap jumps out so you can throw it"></canvas><canvas id="loose" aria-hidden="true"></canvas></div>
 </section>
 </main>
 
@@ -330,7 +343,7 @@ $("gigs").innerHTML = `<div class="up"><h3>Next shows</h3>${next.length ? next.m
 
 // Merch
 const M = B.merch;
-$("merch").innerHTML = `<img src="${esc(M.front)}" alt="${esc(M.name)}, front" loading="lazy"><img src="${esc(M.back)}" alt="${esc(M.name)}, back" loading="lazy">
+$("merch").innerHTML = `<figure class="shirt"><img src="${esc(M.front)}" alt="${esc(M.name)}, front" loading="lazy"><img class="tee" src="assets/shirt-front.webp" alt="" loading="lazy"></figure><figure class="shirt"><img src="${esc(M.back)}" alt="${esc(M.name)}, back" loading="lazy"><img class="tee" src="assets/shirt-back.webp" alt="" loading="lazy"></figure>
   <div><h2>Merch</h2><p>${esc(M.name)}, printed front and back.</p><p class="cond">${esc(M.price)}</p><p>${esc(M.priceUsd)} USD</p><a class="btn" href="${esc(M.order)}" ${ext}>Order the shirt</a></div>`;
 
 // Band
@@ -343,6 +356,7 @@ $("up").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKe
 $("copy").innerHTML = `© ${today.slice(0, 4)} Burden PH, ${esc(B.city)}` + (B.showEmail ? `. Booking: ${esc(B.email)}` : "");
 
 // The floor. Tap a tile, break a tile. assets/bobbleheads.webp holds the seven members side by side.
+const out = new Map(); // members who have left their tile
 const FACES = 7, faces = new Image(), spot = new Map(), art = document.createElement("canvas"), ax = art.getContext("2d");
 faces.onload = () => lay(); faces.src = "assets/bobbleheads.webp";
 const cv = $("floor"), cx = cv.getContext("2d"), R = Math.random, hits = new Map();
@@ -368,7 +382,7 @@ const tile = (c, r) => {
   // paint the whole tile once, then either lay it down in one piece or in shards
   art.width = art.height = Math.ceil(s * d); ax.setTransform(d, 0, 0, d, 0, 0);
   ax.fillStyle = (c + r) % 2 ? "#7a4fc4" : "#24202c"; ax.fillRect(0, 0, s + 1, s + 1);
-  if (who !== undefined && faces.naturalWidth) { const f = faces.naturalHeight; ax.imageSmoothingQuality = "high"; ax.drawImage(faces, who * f, 0, f, f, 0, s * .03, s, s); }
+  if (who !== undefined && !out.has(who) && faces.naturalWidth) { const f = faces.naturalHeight; ax.imageSmoothingQuality = "high"; ax.drawImage(faces, who * f, 0, f, f, 0, s * .03, s, s); }
   if (!h) { ax.fillStyle = "rgba(255,255,255,.16)"; ax.fillRect(0, 0, s, 2); ax.fillStyle = "rgba(0,0,0,.25)"; ax.fillRect(0, s - 3, s, 3); }
   cx.fillStyle = "#0b0b0b"; cx.fillRect(c * S, r * S, S, S);
   if (!h) { cx.drawImage(art, x0, y0, s, s); return; }
@@ -398,16 +412,177 @@ const lay = () => {
   S = W / Math.round(W / Math.max(78, W / 11));
   const rows = W < 700 ? 5 : 4; H = S * rows; seat(Math.round(W / S), rows); cv.style.height = H + "px";
   cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+  lv.width = W * d; lv.height = H * d; lx.setTransform(d, 0, 0, d, 0, 0);
+  for (const b of out.values()) { b.x = Math.min(b.x, W); b.y = Math.min(b.y, H); }
+  if (out.size) wake();
   for (let r = 0; r * S < H - 1; r++) for (let c = 0; c * S < W - 1; c++) tile(c, r);
 };
 const hit = (c, r, x = .3 + R() * .4, y = .3 + R() * .4) => hits.set(c + "," + r, smash(x, y));
 cracked.forEach(p => hit(...p));
 cv.addEventListener("click", e => {
   const c = Math.floor(e.offsetX / S), r = Math.floor(e.offsetY / S);
+  if (drag.moved) return;
+  const who = spot.get(c + "," + r);
+  if (who !== undefined && !out.has(who)) jump(who, c, r);
   hit(c, r, Math.min(.85, Math.max(.15, e.offsetX / S - c)), Math.min(.85, Math.max(.15, e.offsetY / S - r)));
   tile(c, r);
 });
+
+// Loose heads: tap a member and they jump out of the tile. Grab one to throw it, or push it with the mouse.
+const lv = $("loose"), lx = lv.getContext("2d"), drag = { b: null, moved: false };
+let running = 0, last = 0;
+const wake = () => { if (!running) { last = performance.now(); running = requestAnimationFrame(step); } };
+const jump = (who, c, r) => {
+  out.set(who, { who, x: (c + .5) * S, y: (r + .5) * S, vx: (R() - .5) * S * 5, vy: -S * (5 + R() * 2), a: 0, w: (R() - .5) * 7, pop: 0, still: 0 });
+  wake();
+};
+const step = now => {
+  const dt = Math.min(.033, (now - last) / 1000), rad = S * .47, all = [...out.values()]; last = now;
+  for (let k = 0; k < 3; k++) {
+    const t = dt / 3;
+    for (const b of all) {
+      b.pop = Math.min(1, b.pop + t * 5);
+      if (b === drag.b) { b.vx = (drag.x - b.x) * 16; b.vy = (drag.y - b.y) * 16; } else b.vy += S * 17 * t;
+      b.x += b.vx * t; b.y += b.vy * t; b.a += b.w * t;
+      if (b.x < rad) { b.x = rad; b.vx = Math.abs(b.vx) * .6; } else if (b.x > W - rad) { b.x = W - rad; b.vx = -Math.abs(b.vx) * .6; }
+      if (b.y < rad) { b.y = rad; b.vy = Math.abs(b.vy) * .5; }
+      if (b.y > H - rad) { b.y = H - rad; b.vy = b.vy > S ? -b.vy * .52 : 0; b.vx *= 1 - 1.6 * t; b.w += (b.vx / rad - b.w) * .2; }
+    }
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+      const p = all[i], q = all[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, over = rad * 2 - d;
+      if (over <= 0) continue;
+      const nx = dx / d, ny = dy / d, v = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+      p.x -= nx * over / 2; p.y -= ny * over / 2; q.x += nx * over / 2; q.y += ny * over / 2;
+      if (v < 0) { const f = v * .75; p.vx += f * nx; p.vy += f * ny; q.vx -= f * nx; q.vy -= f * ny; p.w -= f / rad * .3; q.w += f / rad * .3; }
+    }
+  }
+  let busy = !!drag.b;
+  for (const b of all) {
+    // once a head has landed it rocks back upright
+    if (b.y > H - rad - 2 && Math.abs(b.vx) < S * .6 && b !== drag.b) { const lean = Math.atan2(Math.sin(b.a), Math.cos(b.a)); b.w += (-lean * 60 - b.w * 7) * dt; b.vx *= 1 - 3 * dt; }
+    b.w *= 1 - .4 * dt;
+    b.still = Math.abs(b.vx) + Math.abs(b.vy) < 6 && Math.abs(b.w) < .06 ? b.still + dt : 0;
+    if (b.still < .4) busy = true;
+  }
+  paint(); running = busy ? requestAnimationFrame(step) : 0;
+};
+const paint = () => {
+  lx.clearRect(0, 0, W, H); lx.imageSmoothingQuality = "high";
+  const f = faces.naturalHeight;
+  for (const b of out.values()) {
+    const s = S * (.98 + .3 * Math.sin(b.pop * Math.PI)); // grows for a moment as it jumps
+    lx.save(); lx.translate(b.x, b.y);
+    lx.fillStyle = "rgba(0,0,0,.35)"; lx.beginPath(); lx.ellipse(S * .04, S * .07, s * .42, s * .4, 0, 0, 7); lx.fill();
+    lx.rotate(b.a); lx.drawImage(faces, b.who * f, 0, f, f, -s / 2, -s / 2, s, s); lx.restore();
+  }
+};
+const over = (x, y) => [...out.values()].reverse().find(b => Math.hypot(b.x - x, b.y - y) < S * .5);
+const grab = (x, y) => { drag.moved = false; const b = over(x, y); if (b) Object.assign(drag, { b, x, y, x0: x, y0: y }); return b; };
+const pull = (x, y) => { drag.x = x; drag.y = y; if (Math.hypot(x - drag.x0, y - drag.y0) > 6) drag.moved = true; wake(); };
+const drop = () => {
+  const b = drag.b; if (!b) return;
+  const top = S * 26, v = Math.hypot(b.vx, b.vy); if (v > top) { b.vx *= top / v; b.vy *= top / v; }
+  // a tap on a loose head, without dragging, kicks it back up
+  if (!drag.moved) { b.vy = -S * 7; b.vx = (b.x - drag.x) * 9; b.w = (R() - .5) * 12; }
+  b.w += b.vx / S * .3; drag.b = null; drag.moved = true; wake();
+};
+const at = t => { const q = cv.getBoundingClientRect(); return [t.clientX - q.left, t.clientY - q.top]; };
+cv.addEventListener("mousedown", e => { if (e.button === 0 && grab(e.offsetX, e.offsetY)) e.preventDefault(); });
+addEventListener("mousemove", e => {
+  if (drag.b) return pull(...at(e));
+  if (e.target !== cv) return;
+  const b = over(e.offsetX, e.offsetY); cv.style.cursor = b ? "grab" : "";
+  if (b && e.movementX ** 2 + e.movementY ** 2 > 40) { b.vx += e.movementX * S * .12; b.vy += (e.movementY - Math.abs(e.movementX) * .5) * S * .1; wake(); }
+});
+addEventListener("mouseup", drop);
+// only a touch that starts on a loose head is held back, so the page still scrolls everywhere else
+cv.addEventListener("touchstart", e => { if (e.touches.length === 1 && grab(...at(e.touches[0]))) e.preventDefault(); }, { passive: false });
+cv.addEventListener("touchmove", e => { if (drag.b) { e.preventDefault(); pull(...at(e.touches[0])); } }, { passive: false });
+cv.addEventListener("touchend", drop); cv.addEventListener("touchcancel", drop);
 const floorSize = new ResizeObserver(lay); floorSize.observe(cv);
+
+// Records and shirts lean in 3D: towards the mouse, or as you scroll past them on a phone
+if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+  const cards = [...document.querySelectorAll(".rec,.shirt")], mouse = matchMedia("(hover:hover) and (pointer:fine)");
+  const put = (el, v) => { for (const k in v) el.style.setProperty("--" + k, v[k]); };
+  for (const el of cards) {
+    let box;
+    el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") box = el.getBoundingClientRect(); });
+    el.addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse" || !box) return;
+      const x = (e.clientX - box.left) / box.width - .5, y = (e.clientY - box.top) / box.height - .5;
+      put(el, { rx: (-y * 16).toFixed(2), ry: (x * 18).toFixed(2), up: 34, sheen: 1, gx: (x + .5) * 100 + "%", gy: (y + .5) * 100 + "%" });
+    });
+    el.addEventListener("pointerleave", () => { box = null; put(el, { rx: 0, ry: 0, up: 0, sheen: 0 }); });
+  }
+  let due = 0;
+  const lean = () => {
+    due = 0; if (mouse.matches) return;
+    const vh = innerHeight, vw = innerWidth;
+    const seen = cards.map(el => [el, el.offsetTop, el.offsetHeight, el.offsetLeft + el.offsetWidth / 2, el.offsetParent.getBoundingClientRect().top]);
+    for (const [el, top, h, mid, base] of seen) {
+      const y = (base + top + h / 2) / vh - .5; if (Math.abs(y) > 1) continue;
+      const t = Math.max(-1, Math.min(1, y * 1.7)), side = mid < vw / 2 ? 1 : -1;
+      put(el, { rx: (-t * 13).toFixed(2), ry: (t * 11 * side).toFixed(2), up: 22, sheen: .8, gx: 50 + t * 45 * side + "%", gy: 50 - t * 60 + "%" });
+    }
+  };
+  const ask = () => { due = due || requestAnimationFrame(lean); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); ask();
+}
+
+// The angel breaks into dots from one side, and the break moves slowly back and forth
+{
+  const img = document.querySelector("img.angel"), c = $("dots"), g = c.getContext("2d"), box = c.parentNode;
+  const P = 142, Q = 4, STEP = 1000 / 30, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const start = () => {
+    const w = img.naturalWidth, h = img.naturalHeight, cw = Math.floor(w / Q), ch = Math.floor(h / Q);
+    c.width = w + P * 2; c.height = h + P * 2;
+    const small = document.createElement("canvas"); small.width = cw; small.height = ch;
+    const sg = small.getContext("2d", { willReadFrequently: true }); sg.drawImage(img, 0, 0, cw * Q, ch * Q, 0, 0, cw, ch);
+    const px = sg.getImageData(0, 0, cw, ch), cells = [];
+    // a soft dark shape behind it, painted once
+    const back = document.createElement("canvas"); back.width = c.width; back.height = c.height;
+    const bg = back.getContext("2d"); bg.shadowColor = "#0b0b0b"; bg.shadowBlur = 40; bg.drawImage(img, P, P); bg.shadowBlur = 0;
+    bg.globalCompositeOperation = "source-atop"; bg.fillStyle = "#0b0b0b"; bg.fillRect(0, 0, back.width, back.height);
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const i = (y * cw + x) * 4; if (px.data[i + 3] < 110) continue;
+      const l = px.data[i] * .3 + px.data[i + 1] * .59 + px.data[i + 2] * .11, r1 = Math.random(), r2 = Math.random();
+      cells.push({ i: y * cw + x, x: P + (x + .5) * Q, y: P + (y + .5) * Q, u: (x + y * .16) / cw + (r1 - .5) * .2, tone: Math.min(7, l / 30 | 0), fly: r2 ** 7, r1, r2 });
+    }
+    cells.sort((a, b) => a.tone - b.tone);
+    const ink = [0, 1, 2, 3, 4, 5, 6, 7].map(t => { const v = Math.min(255, 34 + t * 36); return `rgb(${v},${v - 6},${Math.min(255, v + 10)})`; });
+    const mask = sg.createImageData(cw, ch), m = document.createElement("canvas"); m.width = cw; m.height = ch;
+    const mg = m.getContext("2d");
+    const draw = now => {
+      const t = now / 1000, front = .69 + .12 * Math.sin(t * .55 - .6);
+      mask.data.fill(0);
+      for (const p of cells) if (p.u < front) mask.data[p.i * 4 + 3] = 255;
+      mg.putImageData(mask, 0, 0);
+      g.globalCompositeOperation = "copy"; g.imageSmoothingEnabled = false; g.drawImage(m, P, P, cw * Q, ch * Q);
+      g.globalCompositeOperation = "source-in"; g.drawImage(img, P, P);
+      g.globalCompositeOperation = "destination-over"; g.globalAlpha = .8; g.drawImage(back, 0, 0); g.globalAlpha = 1;
+      g.globalCompositeOperation = "source-over";
+      let tone = -1;
+      for (const p of cells) {
+        const k = p.u - front; if (k < 0) continue;
+        if (p.tone !== tone) g.fillStyle = ink[tone = p.tone];
+        const go = Math.min(1, k * 1.7), life = (t * (.1 + p.r1 * .12) + p.r2 * 9) % 1, away = go * p.fly * life;
+        const x = p.x + Math.sin(t * 1.3 + p.y * .03 + p.r1 * 6) * go * 2.6 + away * 190;
+        const y = p.y + Math.cos(t * 1.1 + p.x * .03 + p.r2 * 6) * go * 2.6 - away * 120;
+        const s = Q * (.4 + p.tone * .085) * (1 - away * .5); g.fillRect(x - s / 2, y - s / 2, s, s);
+      }
+    };
+    let seen = true, before = 0;
+    const loop = now => { if (!seen) return; requestAnimationFrame(loop); if (now - before < STEP - 3) return; before = now; draw(now); };
+    draw(0); box.classList.add("ready");
+    if (still) return;
+    new IntersectionObserver(e => { const on = e[e.length - 1].isIntersecting; if (on && !seen) { seen = true; requestAnimationFrame(loop); } seen = on; }).observe(box);
+    requestAnimationFrame(loop);
+  };
+  // if the picture can't be read, the plain angel simply stays
+  const go = () => { try { start(); } catch (e) { box.classList.remove("ready"); } };
+  if (document.documentElement.dataset.angel === "dots") img.complete && img.naturalWidth ? go() : img.addEventListener("load", go, { once: true });
+}
 }
 </script>
 </body>
