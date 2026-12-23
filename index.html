@@ -94,14 +94,23 @@ section{padding:clamp(64px,8vw,130px) var(--gut) 0}
 .rec a:hover{background:#fff;color:var(--ink)}
 
 .live{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(24px,3vw,48px)}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%}
 .screen{position:relative;aspect-ratio:16/9;border-radius:var(--rad);overflow:hidden;background:#0b0b0b url(assets/eye.jpg) 88% 46%/118% auto no-repeat}
 .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.poster{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:clamp(18px,2.6vw,38px);text-decoration:none;background:linear-gradient(90deg,#0b0b0be0,#0b0b0b59 60%,transparent)}
+.poster{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:clamp(18px,2.6vw,38px);text-decoration:none;background:linear-gradient(90deg,#0b0b0bd0,#0b0b0b40 55%,transparent 80%)}
 .poster .old{font-weight:500;font-size:clamp(30px,4.2vw,64px);line-height:1.02;letter-spacing:-.04em;max-width:11ch}
 .poster:hover .btn{background:var(--violet)}
 .sets a{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:baseline;padding:15px 0;border-top:1px solid #ffffff2e;text-decoration:none}
 .sets li:last-child a{border-bottom:1px solid #ffffff2e}
 .sets a:hover,.sets [aria-current]{color:var(--violet)}
+/* the line above a set fills while its picture is up */
+.sets li{position:relative}
+.sets li::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--violet);transform:scaleX(var(--p,0));transform-origin:0 50%}
+/* photos from the shows, side by side, moving on their own */
+.reel{display:flex;gap:12px;margin:clamp(32px,4vw,56px) calc(-1*var(--gut)) 0;overflow-x:auto;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+.reel::-webkit-scrollbar{display:none}
+.reel.held{cursor:grabbing;user-select:none}
+.reel img{flex:none;height:clamp(210px,25vw,400px);width:auto;aspect-ratio:922/625;object-fit:cover;border-radius:18px;-webkit-user-drag:none}
 .sets .cond{color:var(--soft)}
 .sets b,.gig b{font-weight:500;font-size:18px;line-height:1.25;display:block}
 .sets small,.gig small{font-size:15px;font-weight:400;color:var(--soft);display:block}
@@ -109,6 +118,15 @@ section{padding:clamp(64px,8vw,130px) var(--gut) 0}
 .gigs h3{font-size:30px;margin-bottom:16px}
 .gig{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:10px 0}
 .gig .cond{font-size:34px;font-weight:500;letter-spacing:-.04em;min-width:112px;line-height:1}
+.flyer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2vw,28px);align-items:start}
+.flyer+*{margin-top:20px}
+.sheet{display:block;border-radius:14px;overflow:hidden}
+.sheet img{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+a.sheet:hover img{transform:scale(1.04)}
+.flyer .cond{display:block;color:var(--violet);font-size:clamp(38px,4vw,56px);font-weight:500;letter-spacing:-.05em;line-height:1;margin-bottom:14px}
+.flyer b{display:block;font-weight:500;font-size:clamp(20px,1.7vw,24px);line-height:1.15;margin-bottom:4px}
+.flyer small,.flyer p{font-size:15px;line-height:1.4;color:var(--soft)}
+.flyer p{margin-top:14px}
 .up .gig .cond{color:var(--violet);font-size:56px;min-width:170px}
 
 .merch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -160,6 +178,7 @@ footer p{color:var(--soft);font-size:15px}
   .card{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(25vw + var(--foot) + 12px);width:auto;grid-template-columns:60px 1fr auto;padding:10px}
   .card img{width:60px;height:60px}
   .rack{gap:10px}.rec{padding:8px;border-radius:18px}.rec div{padding:14px 6px 4px}.rec h3{font-size:20px}
+  .flyer{grid-template-columns:minmax(0,1fr)}
   .screen{aspect-ratio:4/3;background-size:auto 150%}
   .crewpic img{aspect-ratio:4/5;object-position:50% 62%}
 }
@@ -271,6 +290,7 @@ showLoader();
     <div class="screen" id="screen"></div>
     <ul class="sets" id="sets"></ul>
   </div>
+  <div class="reel" id="reel" tabindex="0" role="region" aria-label="Photos from Burden PH shows"></div>
   <div class="gigs" id="gigs"></div>
 </section>
 
@@ -301,7 +321,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0)
 const ext = 'target="_blank" rel="noopener"';
 const link = n => (B.socials.find(s => s.name === n) || {}).url;
 const MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
-const day = d => { const [, m, dd] = d.split("-"); return MON[m - 1] + " " + +dd; };
+const day = d => { const [y, m, dd] = d.split("-"); return MON[m - 1] + " " + (dd ? +dd : y); }; // no day yet: "Jan 2027"
 
 // Records
 const top1 = B.releases[0];
@@ -322,7 +342,7 @@ $("rack").innerHTML = B.releases.map(r => `<article class="rec">
 const V = B.videos, yt = v => "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id);
 $("filmed").textContent = "Filmed by " + B.videosBy + ".";
 $("sets").innerHTML = V.map((v, i) => `<li><a href="${yt(v)}" ${ext} data-v="${i}"><span class="cond">${v.date.slice(0, 4)}</span><b>${esc(v.event)}<small>${day(v.date)}${v.note ? ", " + esc(v.note.toLowerCase()) : ""}</small></b></a></li>`).join("");
-$("screen").innerHTML = `<a class="poster" href="${yt(V[0])}" ${ext} data-v="0"><span class="old">${esc(V[0].event)}</span><span class="btn"><svg width="16" height="18" aria-hidden="true"><path d="M0 0l16 9L0 18z" fill="currentColor"/></svg>Watch the set</span></a>`;
+$("screen").innerHTML = `<canvas id="pic" aria-hidden="true"></canvas><a class="poster" href="${yt(V[0])}" ${ext} data-v="0"><span class="old">${esc(V[0].event)}</span><span class="btn"><svg width="16" height="18" aria-hidden="true"><path d="M0 0l16 9L0 18z" fill="currentColor"/></svg>Watch the set</span></a>`;
 $("live").addEventListener("click", e => {
   const a = e.target.closest("[data-v]");
   if (!a || window.BURDEN_NO_EMBED || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -333,12 +353,91 @@ $("live").addEventListener("click", e => {
   $("screen").scrollIntoView({ block: "nearest" });
 });
 
+// While nothing plays, the screen goes through the sets. Each picture breaks in as growing dots.
+{
+  const c = $("pic"), g = c.getContext("2d"), box = $("screen"), rows = [...document.querySelectorAll(".sets li")];
+  const pics = V.map(v => { const i = new Image(); if (v.pic) i.src = v.pic; return i; });
+  const HOLD = 5200, TURN = 1300, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let w = 0, h = 0, now = 0, was = -1, t0 = performance.now(), held = false, seen = false, before = 0;
+  const ok = i => i >= 0 && pics[i].complete && pics[i].naturalWidth;
+  const cover = (i, age) => {
+    if (!ok(i)) return;
+    const p = pics[i], z = Math.max(w / p.naturalWidth, h / p.naturalHeight) * (1.02 + Math.min(age, 9000) * .000011), pw = p.naturalWidth * z, ph = p.naturalHeight * z;
+    g.drawImage(p, (w - pw) / 2, (h - ph) / 2, pw, ph);
+  };
+  const dots = (k, grow) => {
+    const s = Math.max(13, w / 58), far = w + h * .5; g.beginPath();
+    for (let y = s / 2; y < h + s; y += s) for (let x = s / 2 + (Math.round(y / s) % 2) * s / 2 - s / 2; x < w + s; x += s) {
+      const q = Math.min(1, (k * 1.5 - (x + y * .5) / far) * 2 + grow); if (q <= 0) continue;
+      const rad = s * .78 * q; g.moveTo(x + rad, y); g.arc(x, y, rad, 0, 7);
+    }
+  };
+  const paint = t => {
+    const age = t - t0, k = Math.min(1, age / TURN);
+    g.clearRect(0, 0, w, h);
+    if (k >= 1 || was < 0 || still) { cover(now, age); return; }
+    cover(was, age + HOLD);
+    dots(k, .16); g.fillStyle = "#a97bf0"; g.fill();
+    g.save(); dots(k, 0); g.clip(); cover(now, age); g.restore();
+  };
+  const show = (i, t = performance.now()) => {
+    if (i === now && was >= 0) return;
+    was = now; now = i; t0 = t;
+    const a = box.querySelector(".poster"); a.href = yt(V[i]); a.dataset.v = i; a.querySelector(".old").textContent = V[i].event;
+  };
+  const loop = t => {
+    if (!seen || !c.isConnected) { rows.forEach(r => r.style.removeProperty("--p")); return; }
+    requestAnimationFrame(loop);
+    if (t - before < 30) return; before = t;
+    if (t - t0 > HOLD && !held && ok((now + 1) % V.length)) show((now + 1) % V.length, t);
+    rows.forEach((r, i) => r.style.setProperty("--p", i === now ? held ? 1 : Math.min(1, (t - t0) / HOLD).toFixed(3) : 0));
+    paint(t);
+  };
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); paint(performance.now()); };
+  new ResizeObserver(() => c.isConnected && size()).observe(c);
+  pics.forEach(p => p.addEventListener("load", () => c.isConnected && paint(performance.now())));
+  // pointing at a set shows its picture
+  $("sets").addEventListener("mouseover", e => { const a = e.target.closest("[data-v]"); if (a && c.isConnected) { held = true; if (+a.dataset.v !== now) show(+a.dataset.v); if (still) paint(performance.now()); } });
+  $("sets").addEventListener("mouseleave", () => { held = false; t0 = Math.max(t0, performance.now() - HOLD + 1500); });
+  if (!still) new IntersectionObserver(e => { const on = e[e.length - 1].isIntersecting; if (on && !seen) { seen = true; t0 = performance.now(); requestAnimationFrame(loop); } seen = on; }).observe(box);
+}
+
+// Photos from the shows: moves on its own, and you can drag or swipe it
+if (B.photos && B.photos.length) {
+  const el = $("reel"), one = B.photos.map(p => `<img src="${esc(p)}" alt="Burden PH playing live" loading="lazy" draggable="false">`).join("");
+  el.innerHTML = one + one.replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"');
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let x = 0, seen = false, last = 0, rest = 0, grab = null, slide = 0;
+  const lap = () => el.children[B.photos.length].offsetLeft - el.children[0].offsetLeft;
+  const loop = t => {
+    if (!seen) return; requestAnimationFrame(loop);
+    const dt = Math.min(50, t - last); last = t;
+    if (Math.abs(el.scrollLeft - x) > 2) { x = el.scrollLeft; if (!grab) rest = t + 900; } // someone is swiping it
+    if (grab) return;
+    if (Math.abs(slide) > .02) { x -= slide * dt; slide *= Math.pow(.995, dt); } else if (t > rest && !still) x += dt * .045; else return;
+    const L = lap(); if (x >= L) x -= L; else if (x < 0) x += L;
+    el.scrollLeft = x;
+  };
+  el.addEventListener("mousedown", e => { if (e.button) return; e.preventDefault(); el.focus({ preventScroll: true }); grab = { x: e.clientX, t: performance.now() }; slide = 0; el.classList.add("held"); });
+  addEventListener("mousemove", e => {
+    if (!grab) return; const d = e.clientX - grab.x, t = performance.now(), L = lap();
+    x -= d; if (x >= L) x -= L; else if (x < 0) x += L; el.scrollLeft = x;
+    slide = slide * .6 + d / Math.max(8, t - grab.t) * .4; grab = { x: e.clientX, t };
+  });
+  addEventListener("mouseup", () => { if (!grab) return; if (performance.now() - grab.t > 80) slide = 0; grab = null; el.classList.remove("held"); });
+  new IntersectionObserver(e => { const on = e[e.length - 1].isIntersecting; if (on && !seen) { seen = true; last = performance.now(); x = el.scrollLeft; requestAnimationFrame(loop); } seen = on; }).observe(el);
+} else $("reel").remove();
+
 // Shows: sorted against today's date in Cebu
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+// a show with only a month stays up until that month is over
+const done = s => (s.date.length < 8 ? s.date + "-31" : s.date) < today;
 const byDate = [...B.shows].sort((a, b) => a.date < b.date ? -1 : 1);
-const next = byDate.filter(s => s.date >= today), past = byDate.filter(s => s.date < today).reverse();
+const next = byDate.filter(s => !done(s)), past = byDate.filter(done).reverse();
+const flyer = s => `<article class="flyer">${s.poster ? `<${s.link ? `a href="${esc(s.link)}" ${ext}` : "span"} class="sheet"><img src="${esc(s.poster)}" alt="${esc(s.name)} poster" loading="lazy"></${s.link ? "a" : "span"}>` : ""}
+  <div><span class="cond">${day(s.date)}</span><b>${esc(s.name)}</b><small>${s.maps ? `<a href="${esc(s.maps)}" ${ext}>${esc(s.loc)}</a>` : esc(s.loc)}</small>${s.bands ? `<p>With ${esc(s.bands)}.</p>` : ""}</div></article>`;
 const gig = s => `<div class="gig"><span class="cond">${day(s.date)}</span><div><b>${esc(s.name)}</b><small>${s.maps ? `<a href="${esc(s.maps)}" ${ext}>${esc(s.loc)}</a>` : esc(s.loc)}, ${s.date.slice(0, 4)}</small></div></div>`;
-$("gigs").innerHTML = `<div class="up"><h3>Next shows</h3>${next.length ? next.map(gig).join("") : `<p>No dates up right now. New shows get posted on <a href="${esc(link("Instagram"))}" ${ext}>Instagram</a> and <a href="${esc(link("Facebook"))}" ${ext}>Facebook</a>.</p>`}</div>` +
+$("gigs").innerHTML = `<div class="up"><h3>Next shows</h3>${next.length ? next.map(s => s.poster || s.bands ? flyer(s) : gig(s)).join("") : `<p>No dates up right now. New shows get posted on <a href="${esc(link("Instagram"))}" ${ext}>Instagram</a> and <a href="${esc(link("Facebook"))}" ${ext}>Facebook</a>.</p>`}</div>` +
   (past.length ? `<div><h3>Played</h3>${past.slice(0, 6).map(gig).join("")}</div>` : "");
 
 // Merch

@@ -14,9 +14,15 @@ window.BURDEN = {
   // ---------- SHOWS ----------
   // Date format is YEAR-MONTH-DAY. Shows move from "Next" to "Played"
   // on their own the day after. maps is an optional Google Maps link.
+  // If the day isn't out yet, use YEAR-MONTH. poster, link and bands are optional.
   shows: [
     { date: "2026-12-06", name: "Total Chaos", loc: "Priority Club", maps: "" },
-    { date: "2026-12-19", name: "Xmas Mosh (Black Boxx Anniv)", loc: "Priority Club", maps: "" }
+    { date: "2026-12-19", name: "Xmas Mosh (Black Boxx Anniv)", loc: "Priority Club", maps: "" },
+    {
+      date: "2027-01", name: "Friends, Fun, Hardcore: The Annual Show", loc: "Cebu City, venue to be announced", maps: "",
+      poster: "assets/show-ffh-2027.webp", link: "https://www.facebook.com/photo/?fbid=1862684542523452",
+      bands: "Tooth Gore (UK), Challenger, Do By Heart, Saving Ruth, Turnpike, Dread, Wayward, Queen City Crew, Kick In Da Face, Gardo, Sift, Thought, xWitholdx, Outlier, Loaded Gun, Nowhere To Run and All Hands On Deck"
+    }
   ],
 
   // ---------- RECORDS (newest first) ----------
@@ -50,11 +56,24 @@ window.BURDEN = {
   // id is the part of the YouTube address after watch?v=
   videosBy: "CebuScene",
   videos: [
-    { id: "CLlDPIrfcMs", event: "Queen City Crew 23rd Anniv Show", date: "2026-09-12", note: "Main cam" },
-    { id: "VoIyv9c-AYM", event: "FFH SRA 31st Anniversary", date: "2026-01-17", note: "" },
-    { id: "UOe-dLVMZu0", event: "QCC 22nd Anniversary", date: "2025-06-21", note: "Full set" },
-    { id: "hecklL4IRqQ", event: "Grip EP Launch", date: "2024-06-01", note: "Main cam" },
-    { id: "RSq-f-SPH9g", event: "Malevolence Cebu Tour", date: "2019-02-25", note: "Full set" }
+    { id: "CLlDPIrfcMs", event: "Queen City Crew 23rd Anniv Show", date: "2026-09-12", note: "Main cam", pic: "assets/set-qcc-2026.webp" },
+    { id: "VoIyv9c-AYM", event: "FFH SRA 31st Anniversary", date: "2026-01-17", note: "", pic: "assets/set-ffh-2026.webp" },
+    { id: "UOe-dLVMZu0", event: "QCC 22nd Anniversary", date: "2025-06-21", note: "Full set", pic: "assets/set-qcc-2025.webp" },
+    { id: "hecklL4IRqQ", event: "Grip EP Launch", date: "2024-06-01", note: "Main cam", pic: "assets/set-grip-2024.webp" },
+    { id: "RSq-f-SPH9g", event: "Malevolence Cebu Tour", date: "2019-02-25", note: "Full set", pic: "assets/set-malevolence-2019.webp" }
+  ],
+
+  // Photos from shows, in the moving row under the videos. Add a file to assets/ and its name here.
+  photos: [
+    "assets/live-01.webp",
+    "assets/live-02.webp",
+    "assets/live-03.webp",
+    "assets/live-04.webp",
+    "assets/live-05.webp",
+    "assets/live-06.webp",
+    "assets/live-07.webp",
+    "assets/live-08.webp",
+    "assets/live-09.webp"
   ],
 
   // ---------- MERCH ----------
