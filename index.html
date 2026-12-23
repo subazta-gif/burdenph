@@ -44,8 +44,6 @@ nav::before{content:"";position:absolute;z-index:-1;inset:0 calc(-1*var(--gut));
 .top nav::before{opacity:0}
 nav a{display:flex;align-items:center;min-height:44px;text-decoration:none}
 nav a:not(.btn):hover{color:var(--violet)}
-nav .home{width:104px;margin-right:clamp(4px,2vw,32px)}
-nav .home .mark{width:100%}
 nav .btn{margin-left:auto}
 
 /* opening screen */
@@ -135,9 +133,8 @@ footer p{color:var(--soft);font-size:15px}
 }
 @media(max-width:560px){
   body{font-size:16px}
-  nav{height:60px;gap:15px;font-size:15px}
-  nav .home{width:74px;margin-right:auto}
-  nav .btn{display:none}
+  nav{height:60px;gap:14px;font-size:15px}
+  nav .btn{min-height:40px;padding:0 14px}
   .hero{margin-top:-60px;padding-top:84px}
   .say p{margin:12px 0 16px}
   .eye{top:53%;width:215vw}
@@ -195,7 +192,6 @@ window.showLoader = () => {
 </script>
 
 <nav aria-label="Main">
-  <a class="home" href="#top" aria-label="Burden PH, top of page"><span class="mark"></span></a>
   <a href="#music">Music</a>
   <a href="#live">Live</a>
   <a href="#merch">Merch</a>
