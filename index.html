@@ -270,7 +270,7 @@ showLoader();
     <p id="bio"></p>
     <p class="inf cond" id="inf"></p>
   </div>
-  <canvas id="floor" role="img" aria-label="A tiled floor that cracks where you tap it"></canvas>
+  <canvas id="floor" role="img" aria-label="A tiled floor with cartoon faces of the seven band members. Tiles crack where you tap them"></canvas>
 </section>
 </main>
 
@@ -342,9 +342,12 @@ $("socials").innerHTML = B.socials.map(s => `<li><a href="${esc(s.url)}" ${ext}>
 $("up").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); scrollTo({ top: 0 }); });
 $("copy").innerHTML = `© ${today.slice(0, 4)} Burden PH, ${esc(B.city)}` + (B.showEmail ? `. Booking: ${esc(B.email)}` : "");
 
-// The floor. Tap a tile, break a tile.
+// The floor. Tap a tile, break a tile. assets/faces.webp holds the seven members side by side.
+const FACES = 7, faces = new Image(), spot = new Map(), art = document.createElement("canvas"), ax = art.getContext("2d");
+faces.onload = () => lay(); faces.src = "assets/faces.webp";
 const cv = $("floor"), cx = cv.getContext("2d"), R = Math.random, hits = new Map();
 let S = 90, W = 0, H = 0;
+const cracked = [[1, 1], [2, 1], [2, 2], [3, 0], [4, 3], [7, 1], [8, 2], [8, 1], [10, 3]];
 const edge = t => { const k = Math.floor(t) % 4, f = t % 1; return [[f, 0], [1, f], [1 - f, 1], [0, 1 - f]][k]; };
 const smash = (x, y) => {
   const n = 6 + Math.floor(R() * 4), rays = [];
@@ -361,35 +364,44 @@ const smash = (x, y) => {
   });
 };
 const tile = (c, r) => {
-  const g = 3, s = S - g, x0 = c * S + g / 2, y0 = r * S + g / 2, col = (c + r) % 2 ? "#7a4fc4" : "#24202c", h = hits.get(c + "," + r);
+  const g = 3, s = S - g, x0 = c * S + g / 2, y0 = r * S + g / 2, d = cv.width / W, key = c + "," + r, h = hits.get(key), who = spot.get(key);
+  // paint the whole tile once, then either lay it down in one piece or in shards
+  art.width = art.height = Math.ceil(s * d); ax.setTransform(d, 0, 0, d, 0, 0);
+  ax.fillStyle = (c + r) % 2 ? "#7a4fc4" : "#24202c"; ax.fillRect(0, 0, s + 1, s + 1);
+  if (who !== undefined && faces.naturalWidth) { const f = faces.naturalHeight; ax.imageSmoothingQuality = "high"; ax.drawImage(faces, who * f, 0, f, f, 0, s * .03, s, s); }
+  if (!h) { ax.fillStyle = "rgba(255,255,255,.16)"; ax.fillRect(0, 0, s, 2); ax.fillStyle = "rgba(0,0,0,.25)"; ax.fillRect(0, s - 3, s, 3); }
   cx.fillStyle = "#0b0b0b"; cx.fillRect(c * S, r * S, S, S);
-  if (!h) {
-    cx.fillStyle = col; cx.fillRect(x0, y0, s, s);
-    cx.fillStyle = "rgba(255,255,255,.16)"; cx.fillRect(x0, y0, s, 2);
-    cx.fillStyle = "rgba(0,0,0,.25)"; cx.fillRect(x0, y0 + s - 3, s, 3);
-    return;
-  }
+  if (!h) { cx.drawImage(art, x0, y0, s, s); return; }
   cx.save(); cx.beginPath(); cx.rect(c * S, r * S, S, S); cx.clip();
   for (const p of h) {
     if (p.gone) continue;
-    cx.beginPath();
-    p.pts.forEach(([x, y], i) => cx[i ? "lineTo" : "moveTo"](x0 + (x + p.dx) * s, y0 + (y + p.dy) * s));
-    cx.closePath();
-    cx.fillStyle = col; cx.fill();
-    cx.fillStyle = `rgba(0,0,0,${p.shade})`; cx.fill();
-    cx.strokeStyle = "#0b0b0b"; cx.lineWidth = 1.5; cx.stroke();
+    cx.save(); cx.translate(x0 + p.dx * s, y0 + p.dy * s);
+    cx.beginPath(); p.pts.forEach(([x, y], i) => cx[i ? "lineTo" : "moveTo"](x * s, y * s)); cx.closePath();
+    cx.save(); cx.clip(); cx.drawImage(art, 0, 0, s, s); cx.fillStyle = `rgba(0,0,0,${p.shade})`; cx.fillRect(0, 0, s, s); cx.restore();
+    cx.strokeStyle = "#0b0b0b"; cx.lineWidth = 1.5; cx.stroke(); cx.restore();
   }
   cx.restore();
 };
+// spread the members over the violet tiles that start in one piece, as far apart as the screen allows
+const seat = (cols, rows) => {
+  const free = [], put = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if ((c + r) % 2 && !cracked.some(([x, y]) => x === c && y === r)) free.push([c, r]);
+  spot.clear();
+  while (put.length < FACES && free.length) {
+    const gap = ([c, r]) => put.length ? Math.min(...put.map(([x, y]) => Math.hypot(x - c, y - r))) : -Math.hypot(c - 1, r);
+    free.sort((a, b) => gap(b) - gap(a)); put.push(free.shift());
+  }
+  put.sort((a, b) => a[0] - b[0] || a[1] - b[1]).forEach(([c, r], i) => spot.set(c + "," + r, i));
+};
 const lay = () => {
   const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth;
-  S = Math.max(62, W / Math.round(W / Math.max(66, W / 13)));
-  H = S * (W < 700 ? 5 : 4); cv.style.height = H + "px";
+  S = W / Math.round(W / Math.max(78, W / 11));
+  const rows = W < 700 ? 5 : 4; H = S * rows; seat(Math.round(W / S), rows); cv.style.height = H + "px";
   cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
   for (let r = 0; r * S < H - 1; r++) for (let c = 0; c * S < W - 1; c++) tile(c, r);
 };
 const hit = (c, r, x = .3 + R() * .4, y = .3 + R() * .4) => hits.set(c + "," + r, smash(x, y));
-[[1, 1], [2, 1], [2, 2], [3, 0], [4, 3], [7, 1], [8, 2], [8, 1], [11, 0], [10, 3]].forEach(p => hit(...p));
+cracked.forEach(p => hit(...p));
 cv.addEventListener("click", e => {
   const c = Math.floor(e.offsetX / S), r = Math.floor(e.offsetY / S);
   hit(c, r, Math.min(.85, Math.max(.15, e.offsetX / S - c)), Math.min(.85, Math.max(.15, e.offsetY / S - r)));
