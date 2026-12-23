@@ -1,16 +1,76 @@
 // ============================================================
-// BURDEN PH — all band links in one file
-// Edit this file to update the site. index.html reads from it.
+// BURDEN PH: everything you update lives in this file.
+// Change the text between the quotes, save, upload. That's it.
 // ============================================================
 window.BURDEN = {
-  name: "BURDEN",
-  suffix: "PH",
   city: "Cebu City, Philippines",
-  tagline: "Cebu Hardcore | Tiles Breaker Crew",
+  crew: "Tiles Breaker Crew",
   established: 2018,
-  email: "hxcburden@gmail.com",
 
-  // All social / streaming accounts
+  // Booking email. It only appears on the site when showEmail is true.
+  email: "hxcburden@gmail.com",
+  showEmail: false,
+
+  // ---------- SHOWS ----------
+  // Date format is YEAR-MONTH-DAY. Shows move from "Next" to "Played"
+  // on their own the day after. maps is an optional Google Maps link.
+  shows: [
+    { date: "2026-12-06", name: "Total Chaos", loc: "Priority Club", maps: "" },
+    { date: "2026-12-19", name: "Xmas Mosh (Black Boxx Anniv)", loc: "Priority Club", maps: "" }
+  ],
+
+  // ---------- RECORDS (newest first) ----------
+  // The first one is also featured at the top of the page.
+  // bandcamp is optional: add the link to that exact release.
+  releases: [
+    {
+      title: "Walk Your Truth", year: "2025",
+      feat: "feat. Aries (Saving Ruth) & Ayong (Grip)",
+      cover: "assets/walk-your-truth.jpg",
+      spotify: "https://open.spotify.com/album/3Wl30rMNEzY37fpBigYxQQ", bandcamp: ""
+    },
+    {
+      title: "Mind Over Matter", year: "2024", feat: "",
+      cover: "assets/mind-over-matter.jpg",
+      spotify: "https://open.spotify.com/album/4Wrtwxi7UU2IrMJxt3QqBo", bandcamp: ""
+    },
+    {
+      title: "We Stand and Fight", year: "2023", feat: "",
+      cover: "assets/we-stand-and-fight.jpg",
+      spotify: "https://open.spotify.com/album/732k9Bl62DKoTjVEgHx0L8", bandcamp: ""
+    },
+    {
+      title: "Lethal Society", year: "2023", feat: "",
+      cover: "assets/lethal-society.jpg",
+      spotify: "https://open.spotify.com/album/7q2ysMW9IfaMKZNB4vxv77", bandcamp: ""
+    }
+  ],
+
+  // ---------- LIVE SETS (newest first) ----------
+  // id is the part of the YouTube address after watch?v=
+  videosBy: "CebuScene",
+  videos: [
+    { id: "CLlDPIrfcMs", event: "Queen City Crew 23rd Anniv Show", date: "2026-09-12", note: "Main cam" },
+    { id: "VoIyv9c-AYM", event: "FFH SRA 31st Anniversary", date: "2026-01-17", note: "" },
+    { id: "UOe-dLVMZu0", event: "QCC 22nd Anniversary", date: "2025-06-21", note: "Full set" },
+    { id: "hecklL4IRqQ", event: "Grip EP Launch", date: "2024-06-01", note: "Main cam" },
+    { id: "RSq-f-SPH9g", event: "Malevolence Cebu Tour", date: "2019-02-25", note: "Full set" }
+  ],
+
+  // ---------- MERCH ----------
+  merch: {
+    name: "Burden PH T-shirt",
+    price: "₱600", priceUsd: "$9.57",
+    front: "assets/merch-front.jpg", back: "assets/merch-back.jpg",
+    order: "https://docs.google.com/forms/d/e/1FAIpQLScOKVtDfVXFyvGhnIN_B9VcE793Flo7CVEqW5Ml3gOiVOvFyg/viewform"
+  },
+
+  influences: [
+    "Madball", "Expire", "Backtrack", "Terror", "Trapped Under Ice", "Hatebreed",
+    "Lionheart", "Your Demise", "Guilt Trip", "Incendiary", "Comeback Kid", "First Blood"
+  ],
+
+  // ---------- LINKS ----------
   socials: [
     { name: "Instagram",   url: "https://instagram.com/burdenhardcore" },
     { name: "Facebook",    url: "https://facebook.com/burdenhardcore" },
@@ -19,61 +79,5 @@ window.BURDEN = {
     { name: "Apple Music", url: "https://music.apple.com/artist/1677537996" },
     { name: "Bandcamp",    url: "https://burdenph032.bandcamp.com" },
     { name: "Linktree",    url: "https://linktr.ee/burdenph" }
-  ],
-
-  // Discography (Spotify singles via DistroKid)
-  releases: [
-    {
-      title: "Walk Your Truth",
-      feat: "feat. Aries (Saving Ruth) & Ayong (Grip)",
-      year: "2025",
-      cover: "assets/walk-your-truth.jpg",
-      spotify: "https://open.spotify.com/album/3Wl30rMNEzY37fpBigYxQQ",
-      bandcamp: "https://burdenph032.bandcamp.com"
-    },
-    {
-      title: "Mind Over Matter",
-      feat: "",
-      year: "2024",
-      cover: "assets/mind-over-matter.jpg",
-      spotify: "https://open.spotify.com/album/4Wrtwxi7UU2IrMJxt3QqBo",
-      bandcamp: "https://burdenph032.bandcamp.com"
-    },
-    {
-      title: "We Stand and Fight",
-      feat: "",
-      year: "2023",
-      cover: "assets/we-stand-and-fight.jpg",
-      spotify: "https://open.spotify.com/album/732k9Bl62DKoTjVEgHx0L8",
-      bandcamp: "https://burdenph032.bandcamp.com"
-    },
-    {
-      title: "Lethal Society",
-      feat: "",
-      year: "2023",
-      cover: "assets/lethal-society.jpg",
-      spotify: "https://open.spotify.com/album/7q2ysMW9IfaMKZNB4vxv77",
-      bandcamp: "https://burdenph032.bandcamp.com"
-    }
-  ],
-
-  videos: [
-    { id: "CLlDPIrfcMs", title: "[CebuScene] Burden (MAIN CAM) - Queen City Crew 23rd Anniv Show [09-12-2026]" },
-    { id: "VoIyv9c-AYM", title: "[CebuScene] Burden *Re-upload - FFH SRA 31st Anniversary [01-17-2026]" },
-    { id: "RSq-f-SPH9g", title: "[CebuScene] Burden - Malevolence Cebu Tour (FULL SET) [02-25-2019]" },
-    { id: "UOe-dLVMZu0", title: "[CebuScene] Burden (FULL SET) [06-21-2025] QCC 22nd Anniversary" },
-    { id: "hecklL4IRqQ", title: "[CebuScene] Burden (MAIN CAM) - Grip EP Launch [06-01-2024]" }
-  ],
-
-  shows: [
-    { date: "DEC 06", name: "Total Chaos", loc: "Priority Club", maps: "" },
-    { date: "DEC 19", name: "Xmas Mosh (Black Boxx Anniv)", loc: "Priority Club", maps: "" }
-  ],
-
-  influences:
-    "Madball · Expire · Backtrack · Terror · Trapped Under Ice · Hatebreed · " +
-    "Lionheart · Your Demise · Guilt Trip · Incendiary · Comeback Kid · First Blood",
-
-  // Put your YouTube video ID here (the part after watch?v=) to embed a video.
-  youtubeVideoId: ""
+  ]
 };
