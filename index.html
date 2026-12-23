@@ -187,7 +187,7 @@ window.showLoader = (replay = false) => {
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
     W = el.clientWidth; H = el.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-    lw = Math.min(W > 560 ? 340 : 420, W * .84, H * 1.7); lh = lw * 356 / 1332;
+    lw = Math.min(W > 560 ? 306 : 420, W * .84, H * 1.7); lh = lw * 356 / 1332;
     if (!logo.naturalWidth) return;
     body = layer(lw * d, lh * d, c => c.drawImage(logo, 0, 0, lw * d, lh * d));
   }
