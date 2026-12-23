@@ -152,6 +152,48 @@ footer p{color:var(--soft);font-size:15px}
 </style>
 </head>
 <body class="top">
+<!-- Loading screen: the logo fills with violet while the artwork loads, then the page opens from the centre -->
+<style>
+@property --hole{syntax:"<length-percentage>";inherits:false;initial-value:0px}
+#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0b0b;cursor:pointer;-webkit-mask:radial-gradient(circle at 50% 46%,transparent var(--hole),#000 calc(var(--hole) + 90px));mask:radial-gradient(circle at 50% 46%,transparent var(--hole),#000 calc(var(--hole) + 90px));transition:--hole .8s cubic-bezier(.7,0,.3,1)}
+#load:not(.open){-webkit-mask:none;mask:none}
+#load .mark{position:relative;overflow:hidden;width:min(560px,74vw);background:#2b2732}
+#load .fill{position:absolute;left:0;right:0;top:0;height:140%;translate:0 calc((1 - var(--p,0))*78%);background:#a97bf0;transition:translate .35s ease-out}
+#load .fill::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 16' preserveAspectRatio='none'%3E%3Cpath d='M0 8Q40-8 80 8T160 8V16H0Z' fill='%23a97bf0'/%3E%3C/svg%3E") 0 0/160px 16px;animation:wave .9s linear infinite}
+#load.full .mark{background:#fff;transition:background .15s}
+#load.full .fill{opacity:0;transition:opacity .25s}
+#load.open .mark{opacity:0;scale:1.25;transition:.45s ease-in}
+@keyframes wave{to{background-position-x:160px}}
+</style>
+<script>
+window.showLoader = () => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const el = document.createElement("div"), t0 = performance.now(), MIN = 1100, MAX = 3500;
+  el.id = "load"; el.setAttribute("role", "status"); el.setAttribute("aria-label", "Loading");
+  el.innerHTML = '<span class="mark"><span class="fill"></span></span>';
+  document.body.append(el);
+  const files = ["assets/logo-cut.png", "assets/eye.jpg", "assets/angel.webp"];
+  let got = 0, done = false;
+  files.forEach(f => { const i = new Image(); i.onload = i.onerror = () => got++; i.src = f; });
+  const open = () => {
+    if (done) return; done = true; removeEventListener("keydown", open);
+    el.classList.add("full");
+    setTimeout(() => { el.classList.add("open"); el.getBoundingClientRect(); el.style.setProperty("--hole", "150vmax"); }, 220);
+    setTimeout(() => el.remove(), 1150);
+  };
+  el.addEventListener("click", open); addEventListener("keydown", open);
+  const tick = () => {
+    if (done) return;
+    const t = performance.now() - t0, p = Math.min(got / files.length, t / MIN);
+    el.style.setProperty("--p", p);
+    if (p >= 1 || t > MAX) setTimeout(open, 200); else requestAnimationFrame(tick);
+  };
+  tick();
+};
+// Once per visit. If the browser blocks storage, it just plays again.
+{ let seen; try { seen = sessionStorage.getItem("loaded"); sessionStorage.setItem("loaded", "1"); } catch {} if (!seen) showLoader(); }
+</script>
+
 <nav aria-label="Main">
   <a class="home" href="#top" aria-label="Burden PH, top of page"><span class="mark"></span></a>
   <a href="#music">Music</a>
