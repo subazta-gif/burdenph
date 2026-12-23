@@ -153,50 +153,82 @@ footer p{color:var(--soft);font-size:15px}
   .say p,.down{display:none}
   .say .btn{margin-top:10px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.eye img{transform:none;transition:none}}
+/* phones and tablets have no mouse to follow, so the angel floats and the eye breathes by themselves */
+@media(hover:none),(max-width:820px){
+  .eye .angel{animation:float 5s ease-in-out infinite alternate}
+  .eye .iris{animation:breathe 7s ease-in-out infinite alternate}
+}
+@keyframes float{from{transform:translate(-7px,12px) rotate(-1.6deg)}to{transform:translate(7px,-14px) rotate(1.6deg)}}
+@keyframes breathe{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.09) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.eye img{transform:none;transition:none;animation:none!important}}
 </style>
 </head>
 <body class="top">
-<!-- Loading screen: the logo fills with violet while the artwork loads, then the page opens from the centre -->
+<!-- Loading screen: violet light sweeps across the logo while the artwork loads, then the page opens from the centre. Plays on every load. -->
 <style>
 @property --hole{syntax:"<length-percentage>";inherits:false;initial-value:0px}
-#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0b0b;cursor:pointer;-webkit-mask:radial-gradient(circle at 50% 46%,transparent var(--hole),#000 calc(var(--hole) + 90px));mask:radial-gradient(circle at 50% 46%,transparent var(--hole),#000 calc(var(--hole) + 90px));transition:--hole .8s cubic-bezier(.7,0,.3,1)}
-#load:not(.open){-webkit-mask:none;mask:none}
-#load .mark{position:relative;overflow:hidden;width:min(560px,74vw);background:#2b2732}
-#load .fill{position:absolute;left:0;right:0;top:0;height:140%;translate:0 calc((1 - var(--p,0))*78%);background:#a97bf0;transition:translate .35s ease-out}
-#load .fill::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 16' preserveAspectRatio='none'%3E%3Cpath d='M0 8Q40-8 80 8T160 8V16H0Z' fill='%23a97bf0'/%3E%3C/svg%3E") 0 0/160px 16px;animation:wave .9s linear infinite}
-#load.full .mark{background:#fff;transition:background .15s}
-#load.full .fill{opacity:0;transition:opacity .25s}
-#load.open .mark{opacity:0;scale:1.25;transition:.45s ease-in}
-@keyframes wave{to{background-position-x:160px}}
+#load{position:fixed;inset:0;z-index:50;background:#0b0b0b;cursor:pointer}
+#load canvas{position:absolute;inset:0;width:100%;height:100%}
+#load.open{-webkit-mask:radial-gradient(circle at 50% 46%,transparent var(--hole),#000 calc(var(--hole) + 90px));mask:radial-gradient(circle at 50% 46%,transparent var(--hole),#000 calc(var(--hole) + 90px));transition:--hole .8s cubic-bezier(.7,0,.3,1)}
+#load.open canvas{opacity:0;scale:1.2;transition:.4s ease-in}
 </style>
 <script>
-window.showLoader = () => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const el = document.createElement("div"), t0 = performance.now(), MIN = 1100, MAX = 3500;
-  el.id = "load"; el.setAttribute("role", "status"); el.setAttribute("aria-label", "Loading");
-  el.innerHTML = '<span class="mark"><span class="fill"></span></span>';
+window.showLoader = (replay = false) => {
+  if (!replay && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.getElementById("load")?.remove();
+  const TIME = 2200, MAX = 6000, VIOLET = "#a97bf0";
+  const el = document.createElement("div"), cv = document.createElement("canvas"), g = cv.getContext("2d");
+  el.id = "load"; el.setAttribute("role", "status"); el.setAttribute("aria-label", "Loading"); el.append(cv);
   document.body.append(el);
+
+  let got = 0, done = false, start = 0, shown = 0, W, H, body, lw, lh;
   const files = ["assets/logo-cut.png", "assets/eye.jpg", "assets/angel.webp"];
-  let got = 0, done = false;
-  files.forEach(f => { const i = new Image(); i.onload = i.onerror = () => got++; i.src = f; });
+  const [logo] = files.map(f => { const i = new Image(); i.onload = () => { got++; if (i === logo) size(); }; i.onerror = () => got++; i.src = f; return i; });
+
+  const layer = (w, h, draw) => { const c = document.createElement("canvas"); c.width = Math.ceil(w); c.height = Math.ceil(h); draw(c.getContext("2d")); return c; };
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = el.clientWidth; H = el.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    lw = Math.min(760, W * .84, H * 1.7); lh = lw * 356 / 1332;
+    if (!logo.naturalWidth) return;
+    body = layer(lw * d, lh * d, c => c.drawImage(logo, 0, 0, lw * d, lh * d));
+  }
+
+  const pop = t => { const k = Math.min(1, t / .32); return .7 + .3 * (1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2); };
+  const inLogo = paint => layer(body.width, body.height, c => { const s = body.width / lw; c.scale(s, s); paint(c); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-in"; c.drawImage(body, 0, 0); });
+  const shine = t => {
+    if (!body) return;
+    const x = (W - lw) / 2, y = H * .46 - lh / 2, at = ((t / 1.2) % 1 * 1.7 - .35) * lw, half = lw * .24;
+    g.drawImage(inLogo(c => {
+      c.fillStyle = "#38333f"; c.fillRect(0, 0, lw, lh);
+      const s = c.createLinearGradient(at - half, 0, at + half, lh * .4);
+      s.addColorStop(0, "#a97bf000"); s.addColorStop(.35, VIOLET); s.addColorStop(.5, "#e6d6ff"); s.addColorStop(.65, VIOLET); s.addColorStop(1, "#a97bf000");
+      c.fillStyle = s; c.fillRect(0, 0, lw, lh);
+    }), x, y, lw, lh);
+  };
+
   const open = () => {
-    if (done) return; done = true; removeEventListener("keydown", open);
-    el.classList.add("full");
-    setTimeout(() => { el.classList.add("open"); el.getBoundingClientRect(); el.style.setProperty("--hole", "150vmax"); }, 220);
-    setTimeout(() => el.remove(), 1150);
+    if (done) return; done = true; removeEventListener("keydown", open); removeEventListener("resize", size);
+    el.classList.add("open"); el.getBoundingClientRect(); el.style.setProperty("--hole", "150vmax");
+    setTimeout(() => el.remove(), 900);
   };
-  el.addEventListener("click", open); addEventListener("keydown", open);
-  const tick = () => {
-    if (done) return;
-    const t = performance.now() - t0, p = Math.min(got / files.length, t / MIN);
-    el.style.setProperty("--p", p);
-    if (p >= 1 || t > MAX) setTimeout(open, 200); else requestAnimationFrame(tick);
+  el.addEventListener("click", open); addEventListener("keydown", open); addEventListener("resize", size);
+  size();
+  const tick = now => {
+    if (done || !el.isConnected) return;
+    start ||= now;
+    // follows the real downloads, but never faster than the animation itself
+    const ms = now - start, k = Math.min(1, ms / TIME), want = Math.min(k * k * (3 - 2 * k), got < files.length ? .3 + got * .2 : 1);
+    shown = ms > MAX ? 1 : Math.min(want, shown + .03);
+    const s = pop(ms / 1000);
+    g.clearRect(0, 0, W, H); g.save(); g.translate(W / 2, H * .46); g.scale(s, s); g.translate(-W / 2, -H * .46);
+    shine(ms / 1000); g.restore();
+    if (shown >= 1) setTimeout(open, 260);
+    requestAnimationFrame(tick);
   };
-  tick();
+  requestAnimationFrame(tick);
 };
-// Once per visit. If the browser blocks storage, it just plays again.
-{ let seen; try { seen = sessionStorage.getItem("loaded"); sessionStorage.setItem("loaded", "1"); } catch {} if (!seen) showLoader(); }
+showLoader();
 </script>
 
 <nav aria-label="Main">
