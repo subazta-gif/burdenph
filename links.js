@@ -81,7 +81,10 @@ window.BURDEN = {
     name: "Burden PH T-shirt",
     price: "₱600", priceUsd: "$9.57",
     front: "assets/merch-front.jpg", back: "assets/merch-back.jpg",
-    order: "https://docs.google.com/forms/d/e/1FAIpQLScOKVtDfVXFyvGhnIN_B9VcE793Flo7CVEqW5Ml3gOiVOvFyg/viewform"
+    order: "https://docs.google.com/forms/d/e/1FAIpQLScOKVtDfVXFyvGhnIN_B9VcE793Flo7CVEqW5Ml3gOiVOvFyg/viewform",
+    // sizes must match the order form. Take a size out of the list when it sells out.
+    sizes: ["XS", "S", "M", "L", "XL", "XXL", "XXXL"],
+    sizeField: "entry.1212348438"
   },
 
   influences: [
