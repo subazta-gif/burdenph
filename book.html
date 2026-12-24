@@ -52,8 +52,6 @@ section{padding:clamp(56px,7vw,112px) var(--gut) 0}
 .note textarea:focus-visible{outline-offset:8px;border-radius:4px}
 .note .btn:hover{background:var(--ink);color:#fff}
 .bio{font-size:clamp(25px,2.9vw,46px);line-height:1.18;letter-spacing:-.03em;margin-bottom:28px}
-.crew{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:28px;color:var(--soft)}
-.crew b{color:#fff;font-weight:500}
 
 .sets{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(20px,2vw,32px) clamp(10px,1.2vw,20px);margin-top:clamp(24px,3vw,44px)}
 .sets li{grid-column:span 2}
@@ -116,13 +114,13 @@ footer p{color:var(--soft);font-size:15px}
 
 <main>
 <section class="two">
-  <div><h2>What to send us</h2><p>Fill this in, copy it, and paste it into a message to us.</p><div class="go" id="go2"></div></div>
+  <div><h2>What to send us</h2><p>Fill this in, copy it, and paste it into a Facebook message to us.</p><div class="go" id="go2"></div></div>
   <div class="note"><textarea id="msg" aria-label="Message to the band" spellcheck="false"></textarea><button class="btn" type="button" data-copy="msg">Copy message</button></div>
 </section>
 
 <section class="two">
   <h2>Bio</h2>
-  <div><p class="bio" id="bio" style="color:#fff;max-width:none;margin-top:0"></p><button class="btn" type="button" data-copy="bio">Copy bio</button><ul class="crew" id="crew" hidden></ul></div>
+  <div><p class="bio" id="bio" style="color:#fff;max-width:none;margin-top:0"></p><button class="btn" type="button" data-copy="bio">Copy bio</button></div>
 </section>
 
 <section><h2>Live sets</h2><ul class="sets" id="sets"></ul></section>
@@ -148,19 +146,14 @@ footer p{color:var(--soft);font-size:15px}
   const user = n => ((B.socials.find(s => s.name === n) || {}).url || "").replace(/\/+$/, "").split("/").pop();
   const note = "Hi Burden PH, we'd like to book you.\n\nDate: \nCity and venue: \nOther bands: \nSet length: \nOffer: \nTravel and stay: \nContact person: ";
 
-  $("who").textContent = `Hardcore from ${B.city}, since ${B.established}. Message us with your date and venue.`;
+  $("who").textContent = `Hardcore from ${B.city}, since ${B.established}. Message us on Facebook with your date and venue.`;
   const ways = [
     user("Facebook") && `<a class="btn v" href="https://m.me/${esc(user("Facebook"))}" ${ext}>Message on Facebook</a>`,
-    user("Instagram") && `<a class="btn" href="https://ig.me/m/${esc(user("Instagram"))}" ${ext}>Message on Instagram</a>`,
     B.showEmail && B.email && `<a class="btn" href="mailto:${esc(B.email)}?subject=${encodeURIComponent("Booking Burden PH")}">${esc(B.email)}</a>`
   ].filter(Boolean).join("");
   $("go").innerHTML = $("go2").innerHTML = ways;
   $("msg").value = note;
   $("bio").textContent = K.bio;
-
-  const crew = (B.members || []).filter(m => m.name.trim());
-  $("crew").hidden = !crew.length;
-  $("crew").innerHTML = crew.map(m => `<li><b>${esc(m.name)}</b>${m.role ? " " + esc(m.role) : ""}</li>`).join("");
 
   $("sets").innerHTML = B.videos.map(v => `<li><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" ${ext}><img src="${esc(v.pic)}" alt="" loading="lazy"><b>${esc(v.event)}</b><small>${day(v.date)}</small></a></li>`).join("");
   $("pics").innerHTML = K.photos.map((p, i) => `<li><a href="${esc(p)}" download="burden-ph-${i + 1}.jpg" target="_blank" aria-label="Download photo ${i + 1}"><img src="${esc(p)}" alt="${i < 2 ? "Burden PH outside at night" : "Burden PH live"}" loading="lazy"><span>Download</span></a></li>`).join("");

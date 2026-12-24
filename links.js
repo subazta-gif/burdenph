@@ -11,20 +11,6 @@ window.BURDEN = {
   email: "hxcburden@gmail.com",
   showEmail: false,
 
-  // ---------- MEMBERS ----------
-  // The cartoon faces on the tiles, in order. Type a name (and role, if you like)
-  // and it shows above that face when someone taps it out of the floor.
-  // Empty ones stay hidden. Example: { name: "Juan", role: "Vocals" }
-  members: [
-    { name: "", role: "" }, // 1: blue-grey cap turned to the side
-    { name: "", role: "" }, // 2: black hair, small moustache and goatee
-    { name: "", role: "" }, // 3: short spiky hair, teal shirt
-    { name: "", role: "" }, // 4: cream cap, moustache, earrings
-    { name: "", role: "" }, // 5: navy cap with a red dot, big moustache
-    { name: "", role: "" }, // 6: long black hair, goatee
-    { name: "", role: "" }  // 7: black hair swept to the side
-  ],
-
   // ---------- BOOKING PAGE (burden.ph/book) ----------
   booking: {
     bio: "Burden PH is a seven-piece hardcore band from Cebu City, Philippines. Formed in 2018, they carry the 032 flag and play fast, heavy, honest hardcore. Their latest release is Walk Your Truth (2025), featuring Aries of Saving Ruth and Ayong of Grip.",

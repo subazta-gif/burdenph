@@ -714,24 +714,6 @@ const step = now => {
   }
   paint(); running = busy ? requestAnimationFrame(step) : 0;
 };
-// names come from members in links.js; a face without a name shows no plate
-const crewOf = i => { const m = (B.members || [])[i] || {}; return [m.name, m.role].map(x => String(x || "").trim()); };
-const plate = b => {
-  const [name, role] = crewOf(b.who); if (!name) return;
-  const h = role ? 42 : 28, face = '"Inter Tight",Arial,sans-serif';
-  lx.font = "600 15px " + face; let w = lx.measureText(name).width;
-  lx.font = "400 13px " + face; if (role) w = Math.max(w, lx.measureText(role).width);
-  w += 24; const x = Math.max(4, Math.min(W - w - 4, b.x - w / 2)), up = b.y - S * .5 - h - 4, y = up < 4 ? b.y + S * .5 + 4 : up;
-  lx.globalAlpha = b.pop; lx.fillStyle = "#fff"; lx.beginPath(); lx.roundRect(x, y, w, h, 14); lx.fill();
-  lx.fillStyle = "#0b0b0b"; lx.textAlign = "center"; lx.textBaseline = "middle";
-  lx.font = "600 15px " + face; lx.fillText(name, x + w / 2, y + (role ? 14 : h / 2 + 1));
-  if (role) { lx.font = "400 13px " + face; lx.fillText(role, x + w / 2, y + 30); }
-  lx.globalAlpha = 1;
-};
-{
-  const named = (B.members || []).map((m, i) => crewOf(i).filter(Boolean).join(", ")).filter(Boolean);
-  if (named.length) cv.setAttribute("aria-label", cv.getAttribute("aria-label") + ". " + named.join("; "));
-}
 const paint = () => {
   lx.clearRect(0, 0, W, H); lx.imageSmoothingQuality = "high";
   const f = faces.naturalHeight;
@@ -741,7 +723,6 @@ const paint = () => {
     lx.fillStyle = "rgba(0,0,0,.35)"; lx.beginPath(); lx.ellipse(S * .04, S * .07, s * .42, s * .4, 0, 0, 7); lx.fill();
     lx.rotate(b.a); lx.drawImage(faces, b.who * f, 0, f, f, -s / 2, -s / 2, s, s); lx.restore();
   }
-  for (const b of out.values()) plate(b);
 };
 const over = (x, y) => [...out.values()].reverse().find(b => Math.hypot(b.x - x, b.y - y) < S * .5);
 const grab = (x, y) => { drag.moved = false; const b = over(x, y); if (b) Object.assign(drag, { b, x, y, x0: x, y0: y }); return b; };
