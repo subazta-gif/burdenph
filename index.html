@@ -87,7 +87,7 @@ section{padding:clamp(64px,8vw,130px) var(--gut) 0}
 .rec h3{font-size:clamp(23px,2vw,30px);margin-bottom:6px}
 .rec p{color:var(--soft);font-size:15px;line-height:1.35}
 .rec span{margin-top:auto;padding-top:20px;display:flex;flex-wrap:wrap;gap:8px}
-.rec a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff40;text-decoration:none}
+.rec a,.rec span button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff40;text-decoration:none}
 /* cards tilt in 3D: --rx --ry is the lean, --gx --gy the light */
 .rec,.shirt{position:relative;transform:perspective(900px) rotateX(calc(var(--rx,0)*1deg)) rotateY(calc(var(--ry,0)*1deg));transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 .rec::after,.shirt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),#ffffff2e,transparent 55%);opacity:var(--sheen,0);transition:opacity .4s}
@@ -102,9 +102,21 @@ section{padding:clamp(64px,8vw,130px) var(--gut) 0}
 .dock p{flex:1;padding:16px 8px;line-height:1.3}
 .dock button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff1f;color:#fff;font:400 26px/1 Inter Tight,Arial,sans-serif;cursor:pointer}
 .dock button:hover{background:#fff;color:var(--ink)}
+#words{position:fixed;z-index:11;inset:0 0 0 auto;width:min(560px,100vw);height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;overscroll-behavior:contain;background:#7a4fc4;color:#fff}
+#words[open]{animation:slide .35s cubic-bezier(.2,.8,.3,1)}
+@keyframes slide{from{translate:100% 0}}
+#words header{position:sticky;top:0;display:flex;align-items:center;gap:14px;padding:16px 20px;background:#7a4fc4}
+#words header img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+#words h3{flex:1;font-size:26px}
+#words header button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#0b0b0b;color:#fff;font:400 26px/1 Inter Tight,Arial,sans-serif;cursor:pointer}
+#words header button:hover{background:#fff;color:var(--ink)}
+#words div{padding:12px 20px 60px;white-space:pre-line;overflow-wrap:break-word;font-size:clamp(20px,1.6vw,24px);line-height:1.4}
+.docked #words div{padding-bottom:140px}
+@media(prefers-reduced-motion:reduce){#words[open]{animation:none}}
 .docked footer{padding-bottom:120px}
 @keyframes rise{from{transform:translateY(100%)}}
-.rec a:hover{background:#fff;color:var(--ink)}
+.rec span button{background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer}
+.rec a:hover,.rec span button:hover{background:#fff;color:var(--ink)}
 
 .live{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(24px,3vw,48px)}
 .screen canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -189,6 +201,7 @@ a.sheet:hover img{transform:scale(1.04)}
 .band{padding:clamp(40px,5vw,80px) 0 clamp(36px,5vw,76px)}
 .band h2{font-size:clamp(46px,9.4vw,168px);line-height:.95;letter-spacing:-.06em}
 .band p{font-size:clamp(27px,3.5vw,58px);line-height:1.14;letter-spacing:-.035em;max-width:25ch;margin:clamp(22px,3vw,48px) 0 0 auto}
+.band .go{margin-top:clamp(20px,2vw,32px)}.band .go a{font-size:17px;letter-spacing:-.01em}
 .band p span{opacity:calc(.16 + .84*var(--on,1))}
 /* influences: two rows of big type running against each other */
 .inf{margin:0 calc(-1*var(--gut));padding-bottom:clamp(40px,5vw,80px)}
@@ -223,7 +236,7 @@ footer p{color:var(--soft);font-size:15px}
 @media(max-width:560px){
   body{font-size:16px}
   nav{height:60px;gap:14px;font-size:15px}
-  nav .btn{min-height:40px;padding:0 14px}
+  nav .btn{min-height:40px;padding:0 14px}nav .wide{display:none}
   .hero{min-height:540px;margin-top:-60px;padding-top:84px}
   .say p{margin:12px 0 16px}
   .eye{top:53%;width:215vw}
@@ -321,6 +334,7 @@ showLoader();
   <a href="#live">Live</a>
   <a href="#merch">Merch</a>
   <a href="#band">Band</a>
+  <a class="wide" href="book.html">Book</a>
   <a class="btn" id="tee" href="#merch">Order the shirt</a>
 </nav>
 
@@ -356,12 +370,14 @@ showLoader();
   <div class="band">
     <h2 id="crew"></h2>
     <p id="bio"></p>
+    <p class="go"><a class="btn v" href="book.html">Book Burden</a></p>
   </div>
   <div class="inf" id="inf"></div>
   <div class="floor"><canvas id="floor" role="img" aria-label="A tiled floor with cartoon faces of the seven band members. Tiles crack where you tap them, and a face you tap jumps out so you can throw it"></canvas><canvas id="loose" aria-hidden="true"></canvas></div>
 </section>
 </main>
 
+<dialog id="words" aria-label="Lyrics"></dialog>
 <dialog id="view" aria-label="The shirt up close"></dialog>
 
 <footer>
@@ -395,7 +411,7 @@ $("rack").innerHTML = B.releases.map((r, i) => `<article class="rec">
   <img src="${esc(r.cover)}" alt="${esc(r.title)} cover" loading="lazy">
   ${embed(r) ? `<button class="play" type="button" data-play="${i}" aria-pressed="false" aria-label="Play ${esc(r.title)}"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M0 0l16 9L0 18z"/></svg></button>` : ""}
   <div><h3>${esc(r.title)}</h3><p class="cond yr">${esc(r.year)}</p>${r.feat ? `<p>${esc(r.feat)}</p>` : ""}
-  <span><a href="${esc(r.spotify)}" ${ext} aria-label="${esc(r.title)} on Spotify">Spotify</a>${r.bandcamp ? `<a href="${esc(r.bandcamp)}" ${ext} aria-label="${esc(r.title)} on Bandcamp">Bandcamp</a>` : ""}</span></div></article>`).join("");
+  <span><a href="${esc(r.spotify)}" ${ext} aria-label="${esc(r.title)} on Spotify">Spotify</a>${r.bandcamp ? `<a href="${esc(r.bandcamp)}" ${ext} aria-label="${esc(r.title)} on Bandcamp">Bandcamp</a>` : ""}${String(r.lyrics || "").trim() ? `<button type="button" data-lyrics="${i}" aria-label="Lyrics for ${esc(r.title)}">Lyrics</button>` : ""}</span></div></article>`).join("");
 
 // Records play in a bar at the bottom, so the music carries on while you scroll. Nothing loads from Spotify until someone presses play.
 let dock = null;
@@ -410,6 +426,17 @@ $("rack").addEventListener("click", e => {
   dock.querySelector("button").addEventListener("click", () => { undock(); b.focus({ preventScroll: true }); });
   document.body.append(dock); document.body.classList.add("docked"); b.setAttribute("aria-pressed", true);
 });
+
+// Lyrics open in a panel at the side. The player at the bottom keeps going while you read.
+$("rack").addEventListener("click", e => {
+  const b = e.target.closest("[data-lyrics]"); if (!b) return;
+  const rel = B.releases[b.dataset.lyrics], box = $("words"); if (box.open) box.close();
+  box.innerHTML = `<header><img src="${esc(rel.cover)}" alt=""><h3>${esc(rel.title)}</h3><button type="button" aria-label="Close lyrics">×</button></header><div>${esc(String(rel.lyrics).trim())}</div>`;
+  box.querySelector("button").addEventListener("click", () => box.close());
+  box.onclose = () => b.focus({ preventScroll: true });
+  box.show(); box.scrollTop = 0;
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && $("words").open) $("words").close(); });
 
 // Live sets: play on the page, or open YouTube if embedding is off
 const V = B.videos, yt = v => "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id);
@@ -571,7 +598,7 @@ $("bio").textContent = `Burden PH is a hardcore band from the Queen City of the 
   const half = Math.ceil(B.influences.length / 2), row = a => { const t = a.map(n => `<span>${esc(n)}</span><i></i>`).join(""); return `<div class="run" aria-hidden="true"><div>${t.repeat(4)}</div></div>`; };
   $("inf").innerHTML = `<small>Influences<span class="sr">: ${B.influences.map(esc).join(", ")}</span></small>` + row(B.influences.slice(0, half)) + row(B.influences.slice(half));
 }
-$("socials").innerHTML = B.socials.map(s => `<li><a href="${esc(s.url)}" ${ext}>${esc(s.name)}</a></li>`).join("");
+$("socials").innerHTML = B.socials.map(s => `<li><a href="${esc(s.url)}" ${ext}>${esc(s.name)}</a></li>`).join("") + `<li><a href="book.html">Book Burden</a></li>`;
 // the big logo at the bottom scrolls back up without reloading the page
 $("up").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); scrollTo({ top: 0 }); });
 $("copy").innerHTML = `© ${today.slice(0, 4)} Burden PH, ${esc(B.city)}` + (B.showEmail ? `. Booking: ${esc(B.email)}` : "");
@@ -687,6 +714,24 @@ const step = now => {
   }
   paint(); running = busy ? requestAnimationFrame(step) : 0;
 };
+// names come from members in links.js; a face without a name shows no plate
+const crewOf = i => { const m = (B.members || [])[i] || {}; return [m.name, m.role].map(x => String(x || "").trim()); };
+const plate = b => {
+  const [name, role] = crewOf(b.who); if (!name) return;
+  const h = role ? 42 : 28, face = '"Inter Tight",Arial,sans-serif';
+  lx.font = "600 15px " + face; let w = lx.measureText(name).width;
+  lx.font = "400 13px " + face; if (role) w = Math.max(w, lx.measureText(role).width);
+  w += 24; const x = Math.max(4, Math.min(W - w - 4, b.x - w / 2)), up = b.y - S * .5 - h - 4, y = up < 4 ? b.y + S * .5 + 4 : up;
+  lx.globalAlpha = b.pop; lx.fillStyle = "#fff"; lx.beginPath(); lx.roundRect(x, y, w, h, 14); lx.fill();
+  lx.fillStyle = "#0b0b0b"; lx.textAlign = "center"; lx.textBaseline = "middle";
+  lx.font = "600 15px " + face; lx.fillText(name, x + w / 2, y + (role ? 14 : h / 2 + 1));
+  if (role) { lx.font = "400 13px " + face; lx.fillText(role, x + w / 2, y + 30); }
+  lx.globalAlpha = 1;
+};
+{
+  const named = (B.members || []).map((m, i) => crewOf(i).filter(Boolean).join(", ")).filter(Boolean);
+  if (named.length) cv.setAttribute("aria-label", cv.getAttribute("aria-label") + ". " + named.join("; "));
+}
 const paint = () => {
   lx.clearRect(0, 0, W, H); lx.imageSmoothingQuality = "high";
   const f = faces.naturalHeight;
@@ -696,6 +741,7 @@ const paint = () => {
     lx.fillStyle = "rgba(0,0,0,.35)"; lx.beginPath(); lx.ellipse(S * .04, S * .07, s * .42, s * .4, 0, 0, 7); lx.fill();
     lx.rotate(b.a); lx.drawImage(faces, b.who * f, 0, f, f, -s / 2, -s / 2, s, s); lx.restore();
   }
+  for (const b of out.values()) plate(b);
 };
 const over = (x, y) => [...out.values()].reverse().find(b => Math.hypot(b.x - x, b.y - y) < S * .5);
 const grab = (x, y) => { drag.moved = false; const b = over(x, y); if (b) Object.assign(drag, { b, x, y, x0: x, y0: y }); return b; };
