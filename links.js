@@ -32,11 +32,11 @@ window.BURDEN = {
 
   // ---------- SHOWS ----------
   // Date format is YEAR-MONTH-DAY. Shows move from "Next" to "Played"
-  // on their own the day after. maps is an optional Google Maps link.
+  // on their own the day after. maps is an optional link for the venue: Google Maps or its page.
   // If the day isn't out yet, use YEAR-MONTH. poster, link and bands are optional.
   shows: [
-    { date: "2026-12-06", name: "Total Chaos", loc: "Priority Club", maps: "" },
-    { date: "2026-12-19", name: "Xmas Mosh (Black Boxx Anniv)", loc: "Priority Club", maps: "" },
+    { date: "2026-12-06", name: "Total Chaos", loc: "Priority Club", maps: "https://www.facebook.com/priorityclubcebu" },
+    { date: "2026-12-19", name: "Xmas Mosh (Black Boxx Anniv)", loc: "Priority Club", maps: "https://www.facebook.com/priorityclubcebu" },
     {
       date: "2027-01", name: "Friends, Fun, Hardcore: The Annual Show", loc: "Cebu City, venue to be announced", maps: "",
       poster: "assets/show-ffh-2027.webp", link: "https://www.facebook.com/photo/?fbid=1862684542523452",
@@ -79,7 +79,8 @@ window.BURDEN = {
 
   // ---------- LIVE SETS (newest first) ----------
   // id is the part of the YouTube address after watch?v=
-  videosBy: "CebuScene",
+  videosBy: "Cebu Scene",
+  videosByUrl: "https://www.youtube.com/@CebuScene",
   videos: [
     { id: "CLlDPIrfcMs", event: "Queen City Crew 23rd Anniv Show", date: "2026-09-12", note: "Main cam", pic: "assets/set-qcc-2026.webp" },
     { id: "VoIyv9c-AYM", event: "FFH SRA 31st Anniversary", date: "2026-01-17", note: "", pic: "assets/set-ffh-2026.webp" },
@@ -116,6 +117,20 @@ window.BURDEN = {
   influences: [
     "Madball", "Expire", "Backtrack", "Terror", "Trapped Under Ice", "Hatebreed",
     "Lionheart", "Your Demise", "Guilt Trip", "Incendiary", "Comeback Kid", "First Blood"
+  ],
+
+  // ---------- THE SCENE ----------
+  // Friends and people we want to send visitors to. Add, remove or reorder lines freely.
+  // When one of these names also appears in a show's bands or a record's feat, it turns into a link there too.
+  scene: [
+    { name: "Cebu Scene", what: "Films the live sets on this page", url: "https://www.youtube.com/@CebuScene" },
+    { name: "Queen City Crew", what: "Cebu hardcore. We play their anniversary shows", url: "https://www.facebook.com/queencitycrewph" },
+    { name: "Saving Ruth", what: "Aries is on Walk Your Truth", url: "https://www.facebook.com/savingruthph" },
+    { name: "Friends, Fun, Hardcore", what: "Puts on the annual show", url: "https://www.facebook.com/Friendsfunandhxc" },
+    { name: "Kick In Da Face", what: "Shared the stage with us in 2026", url: "https://www.facebook.com/KickInDaFace" },
+    { name: "Gardo", what: "Shared the stage with us in 2026", url: "https://www.facebook.com/gardohardcore" },
+    { name: "Turnpike", what: "Cebu hardcore, on the January 2027 show with us", url: "https://www.facebook.com/turnpikehxc" },
+    { name: "Unite Asia", what: "Wrote about Mind Over Matter in 2024", url: "https://uniteasia.org/hardcore-band-burden-drop-burden-philippines/" }
   ],
 
   // ---------- LINKS ----------

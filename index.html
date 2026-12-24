@@ -117,6 +117,7 @@ section{padding:clamp(64px,8vw,130px) var(--gut) 0}
 .docked footer{padding-bottom:120px}
 @keyframes rise{from{transform:translateY(100%)}}
 .rec span button{background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer}
+.rec .feat a{display:inline;min-height:0;padding:0;border:0;border-radius:0;text-decoration:underline}.rec .feat a:hover{background:none;color:#fff}
 .rec a:hover,.rec span button:hover{background:#fff;color:var(--ink)}
 
 .live{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(24px,3vw,48px)}
@@ -213,6 +214,15 @@ a.sheet:hover img{transform:scale(1.04)}
 .inf .run div{display:inline-flex;align-items:center;will-change:transform}
 .inf .run i{flex:none;width:.24em;height:.24em;margin:.06em .3em 0;background:#7a4fc4}
 .inf .run:last-child span{color:var(--ink);-webkit-text-stroke:3px #c9b3f5;paint-order:stroke fill}
+.scene{padding-bottom:clamp(48px,6vw,96px)}
+.scene h2{margin-bottom:clamp(18px,2.4vw,36px)}
+.scene a{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr) 30px;align-items:center;gap:4px 24px;padding:clamp(12px,1.1vw,18px) var(--gut);margin:0 calc(-1*var(--gut));text-decoration:none;position:relative}
+.scene a::before{content:"";position:absolute;inset:0 var(--gut) auto;height:1px;background:#ffffff2e}
+.scene b{font-weight:500;font-size:clamp(28px,3.6vw,58px);line-height:1.05;letter-spacing:-.04em}
+.scene small{font-size:17px;line-height:1.3;color:var(--soft)}
+.scene svg{justify-self:end}
+.scene a:hover{background:var(--violet);color:var(--ink)}.scene a:hover small{color:var(--ink)}
+@media(max-width:820px){.scene a{grid-template-columns:minmax(0,1fr) 20px}.scene b,.scene small{grid-column:1}.scene small{font-size:16px}.scene svg{grid-column:2;grid-row:1/3}}
 .floor{position:relative;margin:0 calc(-1*var(--gut))}
 #loose{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #floor{display:block;width:100%;max-width:none;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -382,6 +392,7 @@ showLoader();
     <p class="go"><a class="btn v" href="book.html">Book Burden</a></p>
   </div>
   <div class="inf" id="inf"></div>
+  <div class="scene" id="scene"></div>
   <div class="floor"><canvas id="floor" role="img" aria-label="A tiled floor with cartoon faces of the seven band members. Tiles crack where you tap them, and a face you tap jumps out so you can throw it"></canvas><canvas id="loose" aria-hidden="true"></canvas></div>
 </section>
 </main>
@@ -410,6 +421,12 @@ const day = d => { const [y, m, dd] = d.split("-"); return MON[m - 1] + " " + (d
 let calm = false;
 $("calm").addEventListener("click", e => { calm = !calm; document.documentElement.classList.toggle("calm", calm); e.target.setAttribute("aria-pressed", calm); });
 
+// Names from the scene list become links wherever they appear in a line of text
+const friends = (B.scene || []).filter(f => f.name && f.url);
+const named = text => friends.reduce((h, f) => h.replace(new RegExp("(^|[^\\w>])(" + esc(f.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![\\w<])"), (m, a, n) => `${a}<a href="${esc(f.url)}" ${ext}>${n}</a>`), esc(text));
+if (friends.length) $("scene").innerHTML = `<h2>The scene</h2>` + friends.map(f => `<a href="${esc(f.url)}" ${ext}><b>${esc(f.name)}</b><small>${esc(f.what)}</small><svg width="20" height="20" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 10L10 2M3 2h7v7"/></svg></a>`).join("");
+else $("scene").remove();
+
 // Records
 const top1 = B.releases[0];
 $("card").href = top1.spotify;
@@ -424,7 +441,7 @@ const embed = r => { const m = /open\.spotify\.com\/(?:intl-\w+\/)?(album|track)
 $("rack").innerHTML = B.releases.map((r, i) => `<article class="rec">
   <img src="${esc(r.cover)}" alt="${esc(r.title)} cover" loading="lazy">
   ${embed(r) ? `<button class="play" type="button" data-play="${i}" aria-pressed="false" aria-label="Play ${esc(r.title)}"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M0 0l16 9L0 18z"/></svg></button>` : ""}
-  <div><h3>${esc(r.title)}</h3><p class="cond yr">${esc(r.year)}</p>${r.feat ? `<p>${esc(r.feat)}</p>` : ""}
+  <div><h3>${esc(r.title)}</h3><p class="cond yr">${esc(r.year)}</p>${r.feat ? `<p class="feat">${named(r.feat)}</p>` : ""}
   <span><a href="${esc(r.spotify)}" ${ext} aria-label="${esc(r.title)} on Spotify">Spotify</a>${r.bandcamp ? `<a href="${esc(r.bandcamp)}" ${ext} aria-label="${esc(r.title)} on Bandcamp">Bandcamp</a>` : ""}${String(r.lyrics || "").trim() ? `<button type="button" data-lyrics="${i}" aria-label="Lyrics for ${esc(r.title)}">Lyrics</button>` : ""}</span></div></article>`).join("");
 
 // Records play in a bar at the bottom, so the music carries on while you scroll. Nothing loads from Spotify until someone presses play.
@@ -454,7 +471,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && $("words").open) $(
 
 // Live sets: play on the page, or open YouTube if embedding is off
 const V = B.videos, yt = v => "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id);
-$("filmed").textContent = "Filmed by " + B.videosBy + ".";
+$("filmed").innerHTML = `Filmed by ${B.videosByUrl ? `<a href="${esc(B.videosByUrl)}" ${ext}>${esc(B.videosBy)}</a>` : esc(B.videosBy)}.`;
 $("sets").innerHTML = V.map((v, i) => `<li><a href="${yt(v)}" ${ext} data-v="${i}"><span class="cond">${v.date.slice(0, 4)}</span><b>${esc(v.event)}<small>${day(v.date)}${v.note ? ", " + esc(v.note.toLowerCase()) : ""}</small></b></a></li>`).join("");
 $("screen").innerHTML = `<canvas id="pic" aria-hidden="true"></canvas><a class="poster" href="${yt(V[0])}" ${ext} data-v="0"><span class="old">${esc(V[0].event)}</span><span class="btn"><svg width="16" height="18" aria-hidden="true"><path d="M0 0l16 9L0 18z" fill="currentColor"/></svg>Watch the set</span></a>`;
 $("live").addEventListener("click", e => {
@@ -549,7 +566,7 @@ const done = s => (s.date.length < 8 ? s.date + "-31" : s.date) < today;
 const byDate = [...B.shows].sort((a, b) => a.date < b.date ? -1 : 1);
 const next = byDate.filter(s => !done(s)), past = byDate.filter(done).reverse();
 const flyer = s => `<article class="flyer">${s.poster ? `<${s.link ? `a href="${esc(s.link)}" ${ext}` : "span"} class="sheet"><img src="${esc(s.poster)}" alt="${esc(s.name)} poster" loading="lazy"></${s.link ? "a" : "span"}>` : ""}
-  <div><span class="cond">${day(s.date)}</span><b>${esc(s.name)}</b><small>${s.maps ? `<a href="${esc(s.maps)}" ${ext}>${esc(s.loc)}</a>` : esc(s.loc)}</small>${s.bands ? `<p>With ${esc(s.bands)}.</p>` : ""}</div></article>`;
+  <div><span class="cond">${day(s.date)}</span><b>${esc(s.name)}</b><small>${s.maps ? `<a href="${esc(s.maps)}" ${ext}>${esc(s.loc)}</a>` : esc(s.loc)}</small>${s.bands ? `<p>With ${named(s.bands)}.</p>` : ""}</div></article>`;
 const gig = s => `<div class="gig"><span class="cond">${day(s.date)}</span><div><b>${esc(s.name)}</b><small>${s.maps ? `<a href="${esc(s.maps)}" ${ext}>${esc(s.loc)}</a>` : esc(s.loc)}, ${s.date.slice(0, 4)}</small></div></div>`;
 $("gigs").innerHTML = `<div class="up"><h3>Next shows</h3>${next.length ? next.map(s => s.poster || s.bands ? flyer(s) : gig(s)).join("") : `<p>No dates up right now. New shows get posted on <a href="${esc(link("Instagram"))}" ${ext}>Instagram</a> and <a href="${esc(link("Facebook"))}" ${ext}>Facebook</a>.</p>`}</div>` +
   (past.length ? `<div><h3>Played</h3>${past.slice(0, 6).map(gig).join("")}</div>` : "");
