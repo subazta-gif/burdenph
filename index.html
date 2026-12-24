@@ -19,9 +19,8 @@
 <link rel="apple-touch-icon" href="assets/favicon-192.png">
 <link rel="preload" as="image" href="assets/eye.jpg">
 <link rel="preload" as="image" href="assets/angel.webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-tight-latin.woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
 :root{color-scheme:dark;--ink:#0b0b0b;--card:#17141d;--soft:#b9b3c4;--violet:#a97bf0;--ar:1332/356;--gut:max(16px,3.6vw);--rad:22px}
 *{box-sizing:border-box;min-width:0}
@@ -32,6 +31,8 @@ a{color:inherit;text-underline-offset:4px}
 h1,h2,h3,p,ul{margin:0;padding:0}
 ul{list-style:none}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
+.skip{position:fixed;z-index:60;left:16px;top:-80px;padding:12px 20px;border-radius:99px;background:#fff;color:#0b0b0b;font-weight:500;text-decoration:none}
+.skip:focus{top:12px}
 h2{font-weight:500;font-size:clamp(44px,6.6vw,96px);line-height:1;letter-spacing:-.045em}
 h3{font-weight:500;letter-spacing:-.025em;line-height:1.1}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;border-radius:99px;background:#fff;color:var(--ink);text-decoration:none;font-weight:500;white-space:nowrap}
@@ -193,6 +194,7 @@ a.sheet:hover img{transform:scale(1.04)}
 .merch h2{font-size:clamp(40px,4.4vw,68px)}
 .merch .cond{font-weight:500;font-size:clamp(60px,7.4vw,116px);line-height:.95;letter-spacing:-.06em;margin-top:auto}
 .merch .btn{margin-top:10px}
+.fine{font-size:15px;line-height:1.35;margin-top:12px;max-width:34ch}.side2 .fine{margin:0;color:var(--soft)}
 .merch .btn:hover{background:var(--ink);color:#fff}
 
 .crewpic{position:relative;display:block}
@@ -223,6 +225,12 @@ footer li a:hover{background:#fff;color:var(--ink)}
 @media(hover:hover){.mark-top:hover{color:var(--violet)}}
 .mark-top:active{color:var(--violet)}
 footer p{color:var(--soft);font-size:15px}
+.low{display:flex;flex-wrap:wrap;gap:0 24px}
+.low a,.low button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.low a:hover,.low button:hover{color:#fff}
+.calm .band p span{opacity:1}
+.calm .eye .iris,.calm .eye .angel{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#calm{display:none}}
 
 @media(max-width:820px){
   .rack{grid-template-columns:1fr 1fr}
@@ -329,6 +337,7 @@ window.showLoader = (replay = false) => {
 showLoader();
 </script>
 
+<a class="skip" href="#music">Skip to the records</a>
 <nav aria-label="Main">
   <a href="#music">Music</a>
   <a href="#live">Live</a>
@@ -384,6 +393,7 @@ showLoader();
   <ul class="cond" id="socials"></ul>
   <a class="mark-top" id="up" href="#top" aria-label="Burden PH, back to top"><span class="mark"></span></a>
   <p id="copy"></p>
+  <p class="low"><a href="privacy.html">Privacy and orders</a><button type="button" id="calm" aria-pressed="false">Stop the motion</button></p>
 </footer>
 
 <script src="links.js"></script>
@@ -395,6 +405,10 @@ const ext = 'target="_blank" rel="noopener"';
 const link = n => (B.socials.find(s => s.name === n) || {}).url;
 const MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const day = d => { const [y, m, dd] = d.split("-"); return MON[m - 1] + " " + (dd ? +dd : y); }; // no day yet: "Jan 2027"
+
+// "Stop the motion" at the bottom of the page: everything that moves on its own waits until it is switched back on
+let calm = false;
+$("calm").addEventListener("click", e => { calm = !calm; document.documentElement.classList.toggle("calm", calm); e.target.setAttribute("aria-pressed", calm); });
 
 // Records
 const top1 = B.releases[0];
@@ -488,7 +502,7 @@ $("live").addEventListener("click", e => {
   const loop = t => {
     if (!seen || !c.isConnected) { rows.forEach(r => r.style.removeProperty("--p")); return; }
     requestAnimationFrame(loop);
-    if (t - before < 30) return; before = t;
+    if (t - before < 30) return; before = t; if (calm) t0 = t - TURN - 1;
     if (t - t0 > HOLD && !held && ok((now + 1) % V.length)) show((now + 1) % V.length, t);
     rows.forEach((r, i) => r.style.setProperty("--p", i === now ? held ? 1 : Math.min(1, (t - t0) / HOLD).toFixed(3) : 0));
     paint(t);
@@ -504,7 +518,7 @@ $("live").addEventListener("click", e => {
 
 // Photos from the shows: moves on its own, and you can drag or swipe it
 if (B.photos && B.photos.length) {
-  const el = $("reel"), one = B.photos.map(p => `<img src="${esc(p)}" alt="Burden PH playing live" loading="lazy" draggable="false">`).join("");
+  const el = $("reel"), one = B.photos.map(p => `<img src="${esc(p.src || p)}" alt="${esc(p.alt || "Burden PH playing live")}" loading="lazy" draggable="false">`).join("");
   el.innerHTML = one + one.replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"');
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
   let x = 0, seen = false, last = 0, rest = 0, grab = null, slide = 0;
@@ -514,7 +528,7 @@ if (B.photos && B.photos.length) {
     const dt = Math.min(50, t - last); last = t;
     if (Math.abs(el.scrollLeft - x) > 2) { x = el.scrollLeft; if (!grab) rest = t + 900; } // someone is swiping it
     if (grab) return;
-    if (Math.abs(slide) > .02) { x -= slide * dt; slide *= Math.pow(.995, dt); } else if (t > rest && !still) x += dt * .045; else return;
+    if (Math.abs(slide) > .02) { x -= slide * dt; slide *= Math.pow(.995, dt); } else if (t > rest && !still && !calm) x += dt * .045; else return;
     const L = lap(); if (x >= L) x -= L; else if (x < 0) x += L;
     el.scrollLeft = x;
   };
@@ -545,7 +559,7 @@ const M = B.merch;
 // The chosen size is carried into the order form, so nobody has to pick it twice
 let size = "";
 const formLink = () => size && M.sizeField ? M.order + (M.order.includes("?") ? "&" : "?") + `usp=pp_url&${encodeURIComponent(M.sizeField)}=${encodeURIComponent(size)}` : M.order;
-const order = id => `<div class="pick"><fieldset class="sizes"><legend>Size</legend>${(M.sizes || []).map(z => `<label><input type="radio" name="size-${id}" value="${esc(z)}"><span>${esc(z)}</span></label>`).join("")}</fieldset><a class="btn order" ${ext}></a></div>`;
+const order = id => `<div class="pick"><fieldset class="sizes"><legend>Size</legend>${(M.sizes || []).map(z => `<label><input type="radio" name="size-${id}" value="${esc(z)}"><span>${esc(z)}</span></label>`).join("")}</fieldset><a class="btn order" ${ext}></a><p class="fine">Opens a Google Form that asks for your name and size. <a href="privacy.html">Privacy and orders</a></p></div>`;
 $("merch").innerHTML = `<figure class="shirt"><img src="${esc(M.front)}" alt="${esc(M.name)}, front" loading="lazy"><img class="tee" src="assets/shirt-front.webp" alt="" loading="lazy"><button type="button" data-side="0" aria-label="See the front up close"></button></figure><figure class="shirt"><img src="${esc(M.back)}" alt="${esc(M.name)}, back" loading="lazy"><img class="tee" src="assets/shirt-back.webp" alt="" loading="lazy"><button type="button" data-side="1" aria-label="See the back up close"></button></figure>
   <div><h2>Merch</h2><p>${esc(M.name)}, printed front and back.</p><p class="cond">${esc(M.price)}</p><p>${esc(M.priceUsd)} USD</p>${order("m")}</div>`;
 
@@ -821,7 +835,7 @@ if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
       }
     };
     let seen = true, before = 0;
-    const loop = now => { if (!seen) return; requestAnimationFrame(loop); if (now - before < STEP - 3) return; before = now; draw(now); };
+    const loop = now => { if (!seen) return; requestAnimationFrame(loop); if (calm || now - before < STEP - 3) return; before = now; draw(now); };
     draw(0); box.classList.add("ready");
     if (still) return;
     new IntersectionObserver(e => { const on = e[e.length - 1].isIntersecting; if (on && !seen) { seen = true; requestAnimationFrame(loop); } seen = on; }).observe(box);
@@ -835,8 +849,8 @@ if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
 // Band: the photo comes out of dots, the bio lights up word by word, the influences run past
 if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
   const bio = $("bio"), words = bio.textContent.split(" ");
-  bio.setAttribute("aria-label", bio.textContent); bio.setAttribute("role", "paragraph");
-  bio.innerHTML = words.map(w => `<span aria-hidden="true">${esc(w)}</span>`).join(" ");
+  const whole = bio.textContent;
+  bio.innerHTML = `<em class="sr">${esc(whole)}</em>` + words.map(w => `<span aria-hidden="true">${esc(w)}</span>`).join(" ");
   const spans = [...bio.children], runs = [...document.querySelectorAll(".run div")];
 
   const c = $("crewdots"), g = c.getContext("2d"), pic = c.parentNode.querySelector("img");
@@ -880,7 +894,7 @@ if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
   const at = [0, 0]; let seen = false, last = 0;
   const run = t => {
     if (!seen) return; requestAnimationFrame(run);
-    const dt = Math.min(50, t - last); last = t;
+    const dt = Math.min(50, t - last); last = t; if (calm) return;
     const v = Math.abs(scrollY - lastY) / Math.max(1, dt); lastY = scrollY; speed += (Math.min(v, 4) - speed) * .08; // scrolling pushes them faster
     runs.forEach((e, i) => { const L = e.scrollWidth / 4; at[i] = (at[i] + dt * (.055 + speed * .16)) % L; e.style.transform = `translateX(${i ? at[i] - L : -at[i]}px)`; });
   };

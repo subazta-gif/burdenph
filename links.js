@@ -16,10 +16,17 @@ window.BURDEN = {
     bio: "Burden PH is a seven-piece hardcore band from Cebu City, Philippines. Formed in 2018, they carry the 032 flag and play fast, heavy, honest hardcore. Their latest release is Walk Your Truth (2025), featuring Aries of Saving Ruth and Ayong of Grip.",
     // photos promoters can download
     photos: [
-      "assets/header.jpg", "assets/header-mobile.jpg",
-      "assets/press/burden-live-01.jpg", "assets/press/burden-live-02.jpg", "assets/press/burden-live-03.jpg",
-      "assets/press/burden-live-04.jpg", "assets/press/burden-live-05.jpg", "assets/press/burden-live-06.jpg",
-      "assets/press/burden-live-07.jpg", "assets/press/burden-live-08.jpg", "assets/press/burden-live-09.jpg"
+      { src: "assets/header.jpg", alt: "The seven members of Burden PH outside at night, wide" },
+      { src: "assets/header-mobile.jpg", alt: "The seven members of Burden PH outside at night, tall" },
+      { src: "assets/press/burden-live-01.jpg", alt: "Singer in a cap shouting into the microphone, fist raised" },
+      { src: "assets/press/burden-live-02.jpg", alt: "Guitarist and the crowd in green light" },
+      { src: "assets/press/burden-live-03.jpg", alt: "Bass player in a number 33 shirt" },
+      { src: "assets/press/burden-live-04.jpg", alt: "Singer in a blue cap with the microphone, eyes closed" },
+      { src: "assets/press/burden-live-05.jpg", alt: "Drummer behind the kit" },
+      { src: "assets/press/burden-live-06.jpg", alt: "Singer bent over the microphone in front of the crowd" },
+      { src: "assets/press/burden-live-07.jpg", alt: "Guitarist looking down at the fretboard" },
+      { src: "assets/press/burden-live-08.jpg", alt: "People moving in the pit" },
+      { src: "assets/press/burden-live-09.jpg", alt: "Guitarist in blue light in front of the drums" }
     ]
   },
 
@@ -82,16 +89,17 @@ window.BURDEN = {
   ],
 
   // Photos from shows, in the moving row under the videos. Add a file to assets/ and its name here.
+  // alt says what is in the photo, for people who use a screen reader.
   photos: [
-    "assets/live-01.webp",
-    "assets/live-02.webp",
-    "assets/live-03.webp",
-    "assets/live-04.webp",
-    "assets/live-05.webp",
-    "assets/live-06.webp",
-    "assets/live-07.webp",
-    "assets/live-08.webp",
-    "assets/live-09.webp"
+    { src: "assets/live-01.webp", alt: "Singer in a cap shouting into the microphone, fist raised" },
+    { src: "assets/live-02.webp", alt: "Guitarist and the crowd in green light" },
+    { src: "assets/live-03.webp", alt: "Bass player in a number 33 shirt" },
+    { src: "assets/live-04.webp", alt: "Singer in a blue cap with the microphone, eyes closed" },
+    { src: "assets/live-05.webp", alt: "Drummer behind the kit" },
+    { src: "assets/live-06.webp", alt: "Singer bent over the microphone in front of the crowd" },
+    { src: "assets/live-07.webp", alt: "Guitarist looking down at the fretboard" },
+    { src: "assets/live-08.webp", alt: "People moving in the pit" },
+    { src: "assets/live-09.webp", alt: "Guitarist in blue light in front of the drums" }
   ],
 
   // ---------- MERCH ----------
